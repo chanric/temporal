@@ -3,6 +3,7 @@ package historydlq
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"testing"
 	"time"
 
@@ -527,6 +528,13 @@ func TestSegmentEntryStoresSourceShard(t *testing.T) {
 			stored, err := segment.ReadEntry(ctx, result.MessageRef)
 			require.NoError(t, err)
 			require.Equal(t, shardID, stored.Task.GetShardId())
+			segment.Entries[result.MessageRef.EntryKey].Get(ctx).Task = nil
+			page, err := segment.ListEntries(ctx, ListEntriesRequest{
+				Segment:               SegmentRef{Queue: req.Queue, BusinessID: result.MessageRef.BusinessID, RunID: result.MessageRef.RunID},
+				InclusiveMaxMessageID: math.MaxInt64, PageSize: 1,
+			})
+			require.NoError(t, err)
+			require.Equal(t, EntryPage{Refs: []MessageRef{result.MessageRef}}, page)
 		})
 	}
 }

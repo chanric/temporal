@@ -34,10 +34,8 @@ func validateResolveEntriesRequest(req ResolveEntriesRequest) error {
 	if len(req.EntryKeys) > MaxResolveBatchSize {
 		return serviceerror.NewInvalidArgument("history DLQ resolve batch exceeds 1000 entry keys")
 	}
-	for _, entryKey := range req.EntryKeys {
-		if entryKey == "" {
-			return serviceerror.NewInvalidArgument("history DLQ resolve requires nonempty entry keys")
-		}
+	if slices.Contains(req.EntryKeys, "") {
+		return serviceerror.NewInvalidArgument("history DLQ resolve requires nonempty entry keys")
 	}
 	return nil
 }
