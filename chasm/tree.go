@@ -81,6 +81,10 @@ const (
 	physicalTaskStatusCreated
 )
 
+// autoPersistWakeupBuffer delays the auto persist wake-up past the deadline, so a busy execution's
+// next speculative transition persists before the wake-up competes for the execution lock.
+const autoPersistWakeupBuffer = 200 * time.Millisecond
+
 type (
 	// Node is the in-memory representation of a persisted CHASM node.
 	//
@@ -196,10 +200,17 @@ type (
 		// speculativeTransitionFailoverVersion is the namespace failover version of the pending
 		// speculative transition.
 		speculativeTransitionFailoverVersion int64
+		// autoPersistDeadline is when the pending speculative transition must be persisted, in the
+		// execution's logical time. Zero when nothing is pending or the archetype has no
+		// [SpeculativeOptions.AutoPersist].
+		autoPersistDeadline time.Time
 	}
 
 	// MemoryWakeupResult is what [Node.RunMemoryWakeup] leaves for the caller to do.
-	MemoryWakeupResult struct{}
+	MemoryWakeupResult struct {
+		// PersistNow requires the caller to persist the pending speculative transition.
+		PersistNow bool
+	}
 
 	taskWithAttributes struct {
 		task       any
@@ -1986,9 +1997,34 @@ func (n *Node) ApplySpeculativeTransition(_ context.Context) error {
 		}
 	}
 
+	if !n.memory.speculativeTransitionPending {
+		if autoPersist := n.autoPersistOptions(); autoPersist != nil {
+			n.memory.autoPersistDeadline = n.backend.Now().Add(autoPersist.MaxUnpersistedDuration)
+		}
+	}
 	n.memory.speculativeTransitionPending = true
 	n.memory.speculativeTransitionFailoverVersion = n.backend.GetCurrentVersion()
 	return n.ArmMemoryWakeup()
+}
+
+// autoPersistOptions returns the [SpeculativeOptions.AutoPersist] of the execution's archetype.
+func (n *Node) autoPersistOptions() *AutoPersistOptions {
+	archetypeID := n.ArchetypeID()
+	if archetypeID == UnspecifiedArchetypeID {
+		return nil
+	}
+	rc, ok := n.registry.ComponentByID(archetypeID)
+	if !ok {
+		return nil
+	}
+	return rc.speculativeOptions.AutoPersist
+}
+
+// autoPersistDue reports whether the pending speculative transition has reached its auto persist
+// deadline.
+func (n *Node) autoPersistDue(now time.Time) bool {
+	deadline := n.memory.autoPersistDeadline
+	return n.memory.speculativeTransitionPending && !deadline.IsZero() && !deadline.After(now)
 }
 
 // SpeculativeTransitionFailoverVersion returns the namespace failover version of the pending speculative
@@ -2006,17 +2042,19 @@ func (n *Node) ArmMemoryWakeup() error {
 	return n.backend.ArmChasmMemoryTimer(fireTime)
 }
 
-// RunMemoryWakeup runs the in-memory work due by now. The caller does what the result asks, then
-// calls [Node.ArmMemoryWakeup].
-func (n *Node) RunMemoryWakeup(_ context.Context, _ time.Time) (MemoryWakeupResult, error) {
-	return MemoryWakeupResult{}, nil
+// RunMemoryWakeup runs the in-memory work due by now. The caller does what the result asks. When it
+// doesn't persist, the caller then calls [Node.ArmMemoryWakeup].
+func (n *Node) RunMemoryWakeup(_ context.Context, now time.Time) (MemoryWakeupResult, error) {
+	return MemoryWakeupResult{PersistNow: n.autoPersistDue(now)}, nil
 }
 
 // nextMemoryWakeupTime returns when the execution next has in-memory work. The bool is false when
 // it has none.
 func (n *Node) nextMemoryWakeupTime() (time.Time, bool) {
-	// Returns false until a feature adds in-memory work.
-	return time.Time{}, false
+	if !n.memory.speculativeTransitionPending || n.memory.autoPersistDeadline.IsZero() {
+		return time.Time{}, false
+	}
+	return n.memory.autoPersistDeadline.Add(autoPersistWakeupBuffer), true
 }
 
 // TransitionDecision describes the engine's actions for a transition.
@@ -2034,7 +2072,10 @@ func (n *Node) SpeculativeTransitionDecision(ctx context.Context) (TransitionDec
 	if err != nil {
 		return TransitionDecision{}, err
 	}
-	return TransitionDecision{PersistNow: closes, NotifyPollers: true}, nil
+	return TransitionDecision{
+		PersistNow:    closes || n.autoPersistDue(n.backend.Now()),
+		NotifyPollers: true,
+	}, nil
 }
 
 // speculativeTransitionClosesExecution reports whether the root is closed in memory while the
@@ -2944,6 +2985,7 @@ func (n *Node) cleanupTransaction() {
 	n.needsPointerResolution = false
 	n.totalTimeSkippedUpdatedInPassive = false
 	n.memory.speculativeTransitionPending = false
+	n.memory.autoPersistDeadline = time.Time{}
 	// A persisted transaction leaves no in-memory work, and armed fire times may use an old
 	// time-skipping offset.
 	n.backend.CancelChasmMemoryTimers()
