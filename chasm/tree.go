@@ -1998,7 +1998,7 @@ func (n *Node) ApplySpeculativeTransition(_ context.Context) error {
 	}
 
 	if !n.memory.speculativeTransitionPending {
-		if autoPersist := n.autoPersistOptions(); autoPersist != nil {
+		if autoPersist, ok := n.autoPersistOptions(); ok {
 			n.memory.autoPersistDeadline = n.backend.Now().Add(autoPersist.MaxUnpersistedDuration)
 		}
 	}
@@ -2010,17 +2010,19 @@ func (n *Node) ApplySpeculativeTransition(_ context.Context) error {
 	return n.ArmMemoryWakeup()
 }
 
-// autoPersistOptions returns the [SpeculativeOptions.AutoPersist] of the execution's archetype.
-func (n *Node) autoPersistOptions() *AutoPersistOptions {
+// autoPersistOptions returns the [SpeculativeOptions.AutoPersist] of the execution's archetype for its
+// namespace. The bool is false when auto persist is off.
+func (n *Node) autoPersistOptions() (AutoPersistOptions, bool) {
 	archetypeID := n.ArchetypeID()
 	if archetypeID == UnspecifiedArchetypeID {
-		return nil
+		return AutoPersistOptions{}, false
 	}
 	rc, ok := n.registry.ComponentByID(archetypeID)
 	if !ok {
-		return nil
+		return AutoPersistOptions{}, false
 	}
-	return rc.speculativeOptions.AutoPersist
+	autoPersist := rc.SpeculativeOptions(n.backend.GetNamespaceEntry()).AutoPersist
+	return autoPersist, autoPersist.MaxUnpersistedDuration > 0
 }
 
 // autoPersistDue reports whether the pending speculative transition has reached its auto persist
