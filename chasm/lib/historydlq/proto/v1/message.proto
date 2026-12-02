@@ -21,22 +21,14 @@ message SegmentState {
   int64 retained_bytes = 4;
   // Smallest pending message ID, or -1 when the segment is empty.
   int64 min_message_id = 6;
-}
-
-// EntryTaskIdentity identifies an original persisted task.
-message EntryTaskIdentity {
-  // ID assigned when the original task was persisted.
-  int64 task_id = 1;
-  // Shard that persisted the original task. Task IDs are only unique within a shard.
-  int32 source_shard_id = 2;
+  // Message ID assigned to the next entry.
+  int64 next_message_id = 7;
 }
 
 // EntryState contains metadata for one task in a DLQ segment.
 message EntryState {
-  // Identity of the persisted task that this entry represents.
-  EntryTaskIdentity source_task_identity = 1;
-  // Server-assigned numeric bound for operator requests; collisions are allowed.
-  int64 message_id = 2;
+  // Unique, increasing ID within the segment.
+  int64 message_id = 1;
 }
 
 // Entry stores one task in a DLQ segment.
