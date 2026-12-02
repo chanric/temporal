@@ -2004,6 +2004,9 @@ func (n *Node) ApplySpeculativeTransition(_ context.Context) error {
 	}
 	n.memory.speculativeTransitionPending = true
 	n.memory.speculativeTransitionFailoverVersion = n.backend.GetCurrentVersion()
+	if n.autoPersistDue(n.backend.Now()) {
+		return nil
+	}
 	return n.ArmMemoryWakeup()
 }
 
