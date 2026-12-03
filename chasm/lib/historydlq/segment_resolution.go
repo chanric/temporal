@@ -6,7 +6,6 @@ import (
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/server/chasm"
 	historydlqpb "go.temporal.io/server/chasm/lib/historydlq/gen/historydlqpb/v1"
-	"google.golang.org/protobuf/proto"
 )
 
 // MaxResolveBatchSize limits the number of entry keys in one segment update.
@@ -35,10 +34,8 @@ func validateResolveEntriesRequest(req ResolveEntriesRequest) error {
 	if len(req.EntryKeys) > MaxResolveBatchSize {
 		return serviceerror.NewInvalidArgument("history DLQ resolve batch exceeds 1000 entry keys")
 	}
-	for _, entryKey := range req.EntryKeys {
-		if entryKey == "" {
-			return serviceerror.NewInvalidArgument("history DLQ resolve requires nonempty entry keys")
-		}
+	if slices.Contains(req.EntryKeys, "") {
+		return serviceerror.NewInvalidArgument("history DLQ resolve requires nonempty entry keys")
 	}
 	return nil
 }
@@ -77,11 +74,13 @@ func (s *Segment) ResolveEntries(ctx chasm.MutableContext, req ResolveEntriesReq
 			// The purged entry's message ID may be unknown, so it may hold the minimum.
 			recomputeMinimum = true
 		} else {
-			recomputeMinimum = recomputeMinimum || minimum == 0 || field.Get(ctx).GetMessageId() <= minimum
+			recomputeMinimum = recomputeMinimum || minimum == 0 || field.Get(ctx).GetState().GetMessageId() <= minimum
 		}
 		selectedKeys[entryKey] = struct{}{}
 		result.ResolvedEntryKeys = append(result.ResolvedEntryKeys, entryKey)
-		reclaimedBytes += reclaimableBytes(ctx, entryKey, field)
+		// A corrupt entry reclaims only what is left of it, so RetainedBytes stays high rather than low.
+		entry, _ := field.TryGet(ctx)
+		reclaimedBytes += entryRetainedBytes(entryKey, entry)
 	}
 	if recomputeMinimum {
 		minimum = s.minimumAfterResolution(ctx, selectedKeys, corruptEntryErrors)
@@ -108,30 +107,17 @@ func (s *Segment) minimumAfterResolution(ctx chasm.Context, selectedKeys map[str
 		if _, selected := selectedKeys[entryKey]; selected {
 			continue
 		}
-		entry, ok := field.TryGet(ctx)
-		if !ok || entry == nil || entry.EntryState == nil || entry.GetMessageId() < 0 {
+		entry, _ := field.TryGet(ctx)
+		state := entry.GetState()
+		if state == nil || state.GetMessageId() < 0 {
 			corruptEntryErrors[entryKey] = serviceerror.NewDataLoss("history DLQ segment entry message ID is missing or invalid")
 			// Unknown message IDs require a conservative lower bound.
 			minimum = 0
 			continue
 		}
-		if minimum < 0 || entry.GetMessageId() < minimum {
-			minimum = entry.GetMessageId()
+		if minimum < 0 || state.GetMessageId() < minimum {
+			minimum = state.GetMessageId()
 		}
 	}
 	return minimum
-}
-
-// reclaimableBytes returns the bytes Append charged for an entry.
-// Without entry metadata it returns a lower bound, so RetainedBytes never undercounts.
-func reclaimableBytes(ctx chasm.Context, entryKey string, field chasm.Field[*Entry]) int64 {
-	entry, ok := field.TryGet(ctx)
-	if !ok || entry == nil {
-		return entryRetainedBytes(entryKey, nil)
-	}
-	if entry.EntryState == nil {
-		task, _ := entry.Task.TryGet(ctx)
-		return entryRetainedBytes(entryKey, nil) + int64(proto.Size(task))
-	}
-	return entryRetainedBytes(entryKey, entry.EntryState)
 }

@@ -21,7 +21,7 @@ const (
 type Segment struct {
 	chasm.UnimplementedComponent
 	*historydlqpb.SegmentState
-	Entries    chasm.Map[string, *Entry]
+	Entries    chasm.Map[string, *historydlqpb.Entry]
 	Visibility chasm.Field[*chasm.Visibility]
 }
 
@@ -42,17 +42,17 @@ var (
 	_ chasm.VisibilityMemoProvider             = (*Segment)(nil)
 )
 
-func NewSegment(ctx chasm.MutableContext, req EnqueueRequest) (*Segment, error) {
+func NewSegment(ctx chasm.MutableContext, queue QueueKey) (*Segment, error) {
 	if ctx.ExecutionKey().NamespaceID != primitives.SystemNamespaceID {
 		return nil, serviceerror.NewInvalidArgument("history DLQ segments require the temporal-system namespace")
 	}
-	if err := validateIdentity(req.Queue, req.SourceTaskIdentity); err != nil {
+	if err := validateQueue(queue); err != nil {
 		return nil, err
 	}
 	state := &historydlqpb.SegmentState{
-		Queue:         queueKeyToProto(req.Queue),
-		SourceShardId: req.SourceTaskIdentity.SourceShardID,
+		Queue:         queueKeyToProto(queue),
 		MinMessageId:  -1,
+		NextMessageId: firstMessageID,
 	}
 	state.RetainedBytes = int64(proto.Size(state)) + segmentNodeReserve
 	if state.RetainedBytes > segmentRetainedBytesLimit {
@@ -60,7 +60,7 @@ func NewSegment(ctx chasm.MutableContext, req EnqueueRequest) (*Segment, error) 
 	}
 	return &Segment{
 		SegmentState: state,
-		Entries:      make(chasm.Map[string, *Entry]),
+		Entries:      make(chasm.Map[string, *historydlqpb.Entry]),
 		Visibility:   chasm.NewComponentField(ctx, chasm.NewVisibility(ctx)),
 	}, nil
 }
@@ -69,47 +69,38 @@ func (s *Segment) Append(ctx chasm.MutableContext, req EnqueueRequest) (appendRe
 	if ctx.ExecutionKey().NamespaceID != primitives.SystemNamespaceID {
 		return appendResult{}, serviceerror.NewInvalidArgument("history DLQ segments require the temporal-system namespace")
 	}
-	if queueProtoToKey(s.GetQueue()) != req.Queue ||
-		req.SourceTaskIdentity.SourceShardID != s.GetSourceShardId() {
+	if queueProtoToKey(s.GetQueue()) != req.Queue {
 		return appendResult{}, serviceerror.NewInvalidArgument("history DLQ entry does not belong to this segment")
-	}
-	entryKey, err := EntryKey(req.Queue, req.SourceTaskIdentity)
-	if err != nil {
-		return appendResult{}, err
-	}
-	if entryField, ok := s.Entries[entryKey]; ok {
-		entry, ok := entryField.TryGet(ctx)
-		if !ok {
-			return appendResult{}, serviceerror.NewDataLoss("history DLQ segment entry is missing")
-		}
-		return appendResult{MessageRef: s.messageReference(ctx, entryKey, entry.EntryState)}, nil
 	}
 	if int64(proto.Size(req.Task)) > segmentRetainedBytesLimit-s.GetRetainedBytes() {
 		return appendResult{}, segmentBudgetExceededErr
 	}
-	entry, err := newEntry(ctx, req, ctx.Now(s))
+	messageID := s.GetNextMessageId()
+	entry, err := newEntry(req, messageID)
 	if err != nil {
 		return appendResult{}, err
 	}
-	entryBytes := entryRetainedBytes(entryKey, entry.EntryState)
+	entryKey := MessageIDToEntryKey(messageID)
+	entryBytes := entryRetainedBytes(entryKey, entry)
 	if entryBytes > segmentRetainedBytesLimit-s.GetRetainedBytes() {
 		return appendResult{}, segmentBudgetExceededErr
 	}
-	s.Entries[entryKey] = chasm.NewComponentField(ctx, entry)
-	if s.GetMinMessageId() < 0 || entry.GetMessageId() < s.GetMinMessageId() {
-		s.MinMessageId = entry.GetMessageId()
+	s.Entries[entryKey] = chasm.NewDataField(ctx, entry)
+	s.NextMessageId++
+	if s.GetMinMessageId() < 0 {
+		s.MinMessageId = messageID
 	}
 	previousRetainedBytes := s.GetRetainedBytes()
 	s.RetainedBytes += entryBytes
 	return appendResult{
-		MessageRef:              s.messageReference(ctx, entryKey, entry.EntryState),
+		MessageRef:              s.messageReference(ctx, entryKey, entry.GetState()),
 		CrossedWarningThreshold: previousRetainedBytes < segmentWarningBytesThreshold && s.GetRetainedBytes() >= segmentWarningBytesThreshold,
 	}, nil
 }
 
-// entryRetainedBytes returns the bytes Append charges for an entry.
-func entryRetainedBytes(entryKey string, state *historydlqpb.EntryState) int64 {
-	return int64(proto.Size(state)+len(entryKey)) + state.GetPayloadSizeBytes() + segmentNodeReserve
+// entryRetainedBytes returns the bytes an entry counts against the segment budget.
+func entryRetainedBytes(entryKey string, entry *historydlqpb.Entry) int64 {
+	return int64(proto.Size(entry)+len(entryKey)) + segmentNodeReserve
 }
 
 func (s *Segment) ReadEntry(ctx chasm.Context, ref MessageRef) (StoredMessage, error) {
@@ -117,10 +108,10 @@ func (s *Segment) ReadEntry(ctx chasm.Context, ref MessageRef) (StoredMessage, e
 	if err != nil {
 		return StoredMessage{}, err
 	}
-	if !sameEntryReference(s.messageReference(ctx, ref.EntryKey, entry.EntryState), ref) {
+	if !sameEntryReference(s.messageReference(ctx, ref.EntryKey, entry.GetState()), ref) {
 		return StoredMessage{}, serviceerror.NewFailedPrecondition("history DLQ reference does not match the stored entry")
 	}
-	return entry.Read(ctx, ref, s.GetSourceShardId())
+	return entryToStoredMessage(entry, ref)
 }
 
 // ResolveEntry deletes an entry and its payload. Missing entries are already resolved.
@@ -162,7 +153,7 @@ func (s *Segment) SearchAttributes(chasm.Context) []chasm.SearchAttributeKeyValu
 
 func (s *Segment) Memo(chasm.Context) proto.Message { return &emptypb.Empty{} }
 
-func (s *Segment) findEntry(ctx chasm.Context, ref MessageRef) (*Entry, error) {
+func (s *Segment) findEntry(ctx chasm.Context, ref MessageRef) (*historydlqpb.Entry, error) {
 	key := ctx.ExecutionKey()
 	if key.NamespaceID != primitives.SystemNamespaceID || ref.BusinessID != key.BusinessID || ref.RunID != key.RunID {
 		return nil, serviceerror.NewNotFound("history DLQ segment entry not found")
@@ -188,12 +179,11 @@ func (s *Segment) messageReference(ctx chasm.Context, entryKey string, state *hi
 		RunID:      key.RunID,
 		MessageID:  state.GetMessageId(),
 		Queue:      queueProtoToKey(s.GetQueue()),
-		EnqueuedAt: state.GetEnqueuedAt().AsTime(),
 		EntryKey:   entryKey,
 	}
 }
 
 func sameEntryReference(a, b MessageRef) bool {
 	return a.BusinessID == b.BusinessID && a.RunID == b.RunID &&
-		a.MessageID == b.MessageID && a.Queue == b.Queue && a.EnqueuedAt.Equal(b.EnqueuedAt) && a.EntryKey == b.EntryKey
+		a.MessageID == b.MessageID && a.Queue == b.Queue && a.EntryKey == b.EntryKey
 }

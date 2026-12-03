@@ -25,7 +25,7 @@ func (c corruptionTestContext) Logger() log.Logger { return c.logger }
 
 func TestResolveEntriesMergeRetainsCorruptMetadata(t *testing.T) {
 	t.Parallel()
-	for _, corruption := range []string{"missing child", "missing state", "missing timestamp", "identity mismatch", "invalid message ID"} {
+	for _, corruption := range []string{"missing child", "missing state", "key mismatch", "invalid message ID"} {
 		t.Run(corruption, func(t *testing.T) {
 			t.Parallel()
 			segment, ctx, refs, _ := resolutionFixture(t)
@@ -34,17 +34,14 @@ func TestResolveEntriesMergeRetainsCorruptMetadata(t *testing.T) {
 			expectedMinimum := int64(0)
 			switch corruption {
 			case "missing child":
-				segment.Entries[corruptKey] = chasm.Field[*Entry]{}
+				segment.Entries[corruptKey] = chasm.Field[*historydlqpb.Entry]{}
 			case "missing state":
-				entry.EntryState = nil
-			case "missing timestamp":
-				entry.EnqueuedAt = nil
-				expectedMinimum = refs[2].MessageID
-			case "identity mismatch":
-				entry.SourceTaskIdentity.TaskId++
-				expectedMinimum = refs[2].MessageID
+				entry.State = nil
+			case "key mismatch":
+				entry.State.MessageId += 100
+				expectedMinimum = refs[2].MessageID + 100
 			case "invalid message ID":
-				entry.MessageId = -1
+				entry.State.MessageId = -1
 			default:
 				t.Fatalf("unknown corruption: %s", corruption)
 			}
@@ -57,7 +54,7 @@ func TestResolveEntriesMergeRetainsCorruptMetadata(t *testing.T) {
 			result, err := segment.ResolveEntries(ctx, request)
 			require.NoError(t, err)
 			require.Equal(t, want, result)
-			require.Equal(t, chasm.Map[string, *Entry]{corruptKey: corruptField}, segment.Entries)
+			require.Equal(t, chasm.Map[string, *historydlqpb.Entry]{corruptKey: corruptField}, segment.Entries)
 			require.Equal(t, expectedMinimum, segment.GetMinMessageId())
 			retainedBytes := segment.GetRetainedBytes()
 			retry, err := segment.ResolveEntries(ctx, request)
@@ -74,33 +71,28 @@ func TestResolveEntriesMergeRetainsCorruptMetadata(t *testing.T) {
 
 func TestResolveEntriesPurgeDeletesCorruptMetadata(t *testing.T) {
 	t.Parallel()
-	for _, corruption := range []string{"missing child", "missing state", "missing timestamp", "identity mismatch", "invalid message ID"} {
+	for _, corruption := range []string{"missing child", "missing state", "key mismatch", "invalid message ID"} {
 		t.Run(corruption, func(t *testing.T) {
 			t.Parallel()
 			segment, ctx, refs, emptyBytes := resolutionFixture(t)
 			corruptKey := refs[2].EntryKey
 			entry := segment.Entries[corruptKey].Get(ctx)
-			originalState := proto.Clone(entry.EntryState).(*historydlqpb.EntryState)
-			chargedBytes := entryRetainedBytes(corruptKey, originalState)
-			// Entries without metadata reclaim a lower bound, so part of their charge stays retained.
-			// Corrupt state that is still present is trusted for the reclaimed size.
+			chargedBytes := entryRetainedBytes(corruptKey, proto.Clone(entry).(*historydlqpb.Entry))
+			// A corrupt entry reclaims only what is left of it, so the rest of its charge stays retained.
 			var unreclaimedBytes int64
 			switch corruption {
 			case "missing child":
-				segment.Entries[corruptKey] = chasm.Field[*Entry]{}
+				segment.Entries[corruptKey] = chasm.Field[*historydlqpb.Entry]{}
 				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, nil)
 			case "missing state":
-				entry.EntryState = nil
-				unreclaimedBytes = int64(proto.Size(originalState))
-			case "missing timestamp":
-				entry.EnqueuedAt = nil
-				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, entry.EntryState)
-			case "identity mismatch":
-				entry.SourceTaskIdentity.TaskId++
-				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, entry.EntryState)
+				entry.State = nil
+				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, entry)
+			case "key mismatch":
+				entry.State.MessageId += 100
+				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, entry)
 			case "invalid message ID":
-				entry.MessageId = -1
-				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, entry.EntryState)
+				entry.State.MessageId = -1
+				unreclaimedBytes = chargedBytes - entryRetainedBytes(corruptKey, entry)
 			default:
 				t.Fatalf("unknown corruption: %s", corruption)
 			}
@@ -136,27 +128,23 @@ func TestResolveEntriesPurgeDeletesCorruptMetadata(t *testing.T) {
 func TestResolveEntriesMinimumIncludesCorruptEntries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name             string
-		corruptMessageID int64
-		expectedMinimum  int64
+		name          string
+		corruptOffset int64
+		minimumOffset int64
 	}{
-		{name: "corrupt below healthy", corruptMessageID: 15, expectedMinimum: 15},
-		{name: "corrupt above healthy", corruptMessageID: 30, expectedMinimum: 20},
-		{name: "corrupt tied with healthy", corruptMessageID: 20, expectedMinimum: 20},
+		{name: "corrupt below healthy", corruptOffset: -1, minimumOffset: -1},
+		{name: "corrupt above healthy", corruptOffset: 5, minimumOffset: 0},
+		{name: "corrupt tied with healthy", corruptOffset: 0, minimumOffset: 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			segment, ctx, refs, _ := resolutionFixture(t)
-			segment.Entries[refs[0].EntryKey].Get(ctx).MessageId = 10
-			segment.Entries[refs[1].EntryKey].Get(ctx).MessageId = 20
-			corruptEntry := segment.Entries[refs[2].EntryKey].Get(ctx)
-			corruptEntry.MessageId = tc.corruptMessageID
-			corruptEntry.SourceTaskIdentity.TaskId++
-			segment.MinMessageId = 10
+			healthyID := refs[1].MessageID
+			segment.Entries[refs[2].EntryKey].Get(ctx).State.MessageId = healthyID + tc.corruptOffset
 			result, err := segment.ResolveEntries(ctx, resolutionRequest(refs[0], refs[0].EntryKey))
 			require.NoError(t, err)
 			require.Equal(t, ResolveEntriesResult{ResolvedEntryKeys: []string{refs[0].EntryKey}}, result)
-			require.Equal(t, tc.expectedMinimum, segment.GetMinMessageId())
+			require.Equal(t, healthyID+tc.minimumOffset, segment.GetMinMessageId())
 			require.Contains(t, segment.Entries, refs[1].EntryKey)
 			require.Contains(t, segment.Entries, refs[2].EntryKey)
 		})
@@ -166,13 +154,13 @@ func TestResolveEntriesMinimumIncludesCorruptEntries(t *testing.T) {
 func TestResolveEntriesWithCorruptUnselectedEntry(t *testing.T) {
 	t.Parallel()
 	segment, ctx, refs, _ := resolutionFixture(t)
-	segment.Entries[refs[2].EntryKey] = chasm.Field[*Entry]{}
+	segment.Entries[refs[2].EntryKey] = chasm.Field[*historydlqpb.Entry]{}
 	result, err := segment.ResolveEntries(ctx, resolutionRequest(refs[0], refs[0].EntryKey, refs[1].EntryKey))
 	require.NoError(t, err)
 	resolvedKeys := []string{refs[0].EntryKey, refs[1].EntryKey}
 	slices.Sort(resolvedKeys)
 	require.Equal(t, ResolveEntriesResult{ResolvedEntryKeys: resolvedKeys}, result)
-	require.Equal(t, chasm.Map[string, *Entry]{refs[2].EntryKey: {}}, segment.Entries)
+	require.Equal(t, chasm.Map[string, *historydlqpb.Entry]{refs[2].EntryKey: {}}, segment.Entries)
 	require.Equal(t, int64(0), segment.GetMinMessageId())
 }
 
@@ -191,7 +179,7 @@ func TestResolveEntriesLogsCorruptEntryOnce(t *testing.T) {
 			t.Parallel()
 			segment, ctx, refs, _ := resolutionFixture(t)
 			corruptKey := refs[tc.corruptIndex].EntryKey
-			segment.Entries[corruptKey] = chasm.Field[*Entry]{}
+			segment.Entries[corruptKey] = chasm.Field[*historydlqpb.Entry]{}
 			request := resolutionRequest(refs[0])
 			request.Resolution = historydlqpb.RESOLUTION_MERGED
 			if tc.selected {
