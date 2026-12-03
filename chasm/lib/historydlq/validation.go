@@ -3,7 +3,6 @@ package historydlq
 import (
 	"go.temporal.io/api/serviceerror"
 	historydlqpb "go.temporal.io/server/chasm/lib/historydlq/gen/historydlqpb/v1"
-	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func validateEntryRef(ref MessageRef) error {
@@ -19,10 +18,8 @@ func validateMessageRef(ref MessageRef) error {
 	if err := validateEntryRef(ref); err != nil {
 		return err
 	}
-	if ref.MessageID < 0 ||
-		ref.EnqueuedAt.IsZero() ||
-		timestamppb.New(ref.EnqueuedAt).CheckValid() != nil {
-		return serviceerror.NewInvalidArgument("history DLQ requires a full segment entry reference")
+	if ref.MessageID < 0 {
+		return serviceerror.NewInvalidArgument("history DLQ requires a nonnegative message ID")
 	}
 	return nil
 }

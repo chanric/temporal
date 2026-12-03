@@ -5,7 +5,6 @@ import "go.temporal.io/server/chasm"
 const (
 	libraryName          = "historydlq"
 	segmentComponentName = "segment"
-	entryComponentName   = "entry"
 )
 
 type Library struct {
@@ -21,7 +20,6 @@ func (l *Library) Components() []*chasm.RegistrableComponent {
 		chasm.NewRegistrableComponent[*Segment](segmentComponentName,
 			chasm.WithBusinessIDAlias("HistoryDLQSegmentBusinessId"),
 			chasm.WithSearchAttributes(categorySearchAttribute, sourceSearchAttribute, minMessageIDSearchAttribute)),
-		chasm.NewRegistrableComponent[*Entry](entryComponentName),
 	}
 }
 

@@ -7,7 +7,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"go.temporal.io/api/serviceerror"
-	commonspb "go.temporal.io/server/api/common/v1"
 	"go.temporal.io/server/chasm"
 	historydlqpb "go.temporal.io/server/chasm/lib/historydlq/gen/historydlqpb/v1"
 	"go.temporal.io/server/common/testing/protorequire"
@@ -19,21 +18,15 @@ func resolutionFixture(t *testing.T) (*Segment, *chasm.MockMutableContext, []Mes
 	now := time.Date(2026, 11, 5, 12, 0, 0, 0, time.UTC)
 	ctx := newSegmentContext(&now)
 	req := testEnqueueRequest()
-	segment, err := NewSegment(ctx, req)
+	segment, err := NewSegment(ctx, req.Queue)
 	require.NoError(t, err)
 	emptyBytes := segment.GetRetainedBytes()
 	var refs []MessageRef
-	for i, taskID := range []int64{7115, 7134, 7116} {
-		if i == 2 {
-			now = now.Add(time.Hour)
-		}
-		req.SourceTaskIdentity.TaskID = taskID
+	for range 3 {
 		result, err := segment.Append(ctx, req)
 		require.NoError(t, err)
 		refs = append(refs, result.MessageRef)
 	}
-	require.Equal(t, refs[0].MessageID, refs[1].MessageID)
-	require.Less(t, refs[1].MessageID, refs[2].MessageID)
 	return segment, ctx, refs, emptyBytes
 }
 
@@ -55,8 +48,8 @@ func TestResolveEntriesBatch(t *testing.T) {
 		{name: "empty", remaining: []int{0, 1, 2}},
 		{name: "absent", remaining: []int{0, 1, 2}, absent: true},
 		{name: "nonminimum", selected: []int{2}, remaining: []int{0, 1}},
-		{name: "one tied minimum", selected: []int{0}, remaining: []int{1, 2}},
-		{name: "both tied minima", selected: []int{0, 1}, remaining: []int{2}},
+		{name: "minimum", selected: []int{0}, remaining: []int{1, 2}},
+		{name: "two lowest", selected: []int{0, 1}, remaining: []int{2}},
 		{name: "duplicates and absent", selected: []int{0, 1}, remaining: []int{2}, duplicate: true, absent: true},
 		{name: "all", selected: []int{0, 1, 2}},
 	} {
@@ -79,14 +72,11 @@ func TestResolveEntriesBatch(t *testing.T) {
 			for _, index := range tc.remaining {
 				ref := refs[index]
 				entry := segment.Entries[ref.EntryKey].Get(ctx)
-				expectedBytes += int64(proto.Size(entry.EntryState)+len(ref.EntryKey)) + entry.GetPayloadSizeBytes() + segmentNodeReserve
+				expectedBytes += entryRetainedBytes(ref.EntryKey, entry)
 				expectedKeys = append(expectedKeys, ref.EntryKey)
 				if expectedMinimum < 0 || ref.MessageID < expectedMinimum {
 					expectedMinimum = ref.MessageID
 				}
-			}
-			for _, field := range segment.Entries {
-				field.Get(ctx).Task = chasm.Field[*commonspb.HistoryTask]{}
 			}
 			result, err := segment.ResolveEntries(ctx, request)
 			require.NoError(t, err)
@@ -148,12 +138,12 @@ func TestResolveEntriesInvalidBatchIsAtomic(t *testing.T) {
 				t.Fatalf("unknown test case: %s", kind)
 			}
 			beforeState := proto.Clone(segment.SegmentState)
-			beforeEntries := make(chasm.Map[string, *Entry], len(segment.Entries))
+			beforeEntries := make(chasm.Map[string, *historydlqpb.Entry], len(segment.Entries))
 			beforeMetadata := make(map[string]*historydlqpb.EntryState, len(segment.Entries))
 			for key, field := range segment.Entries {
 				beforeEntries[key] = field
 				if entry, ok := field.TryGet(ctx); ok {
-					beforeMetadata[key] = proto.Clone(entry.EntryState).(*historydlqpb.EntryState)
+					beforeMetadata[key] = proto.Clone(entry.State).(*historydlqpb.EntryState)
 				}
 			}
 			result, err := segment.ResolveEntries(ctx, request)
@@ -169,7 +159,7 @@ func TestResolveEntriesInvalidBatchIsAtomic(t *testing.T) {
 			protorequire.ProtoEqual(t, beforeState, segment.SegmentState)
 			require.Equal(t, beforeEntries, segment.Entries)
 			for key, state := range beforeMetadata {
-				protorequire.ProtoEqual(t, state, segment.Entries[key].Get(ctx).EntryState)
+				protorequire.ProtoEqual(t, state, segment.Entries[key].Get(ctx).State)
 			}
 		})
 	}
