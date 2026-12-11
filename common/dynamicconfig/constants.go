@@ -2566,12 +2566,12 @@ the in memory timer processor.`,
 	MemoryTimerProcessorChasmSideEffectWorkerCount = NewGlobalIntSetting(
 		"history.memoryTimerProcessorChasmSideEffectWorkerCount",
 		16,
-		"Maximum concurrent speculative CHASM side-effect handlers per history host. The minimum is one.",
+		"Maximum concurrent speculative CHASM side-effect handlers without a destination per history host. The minimum is one.",
 	)
 	MemoryTimerProcessorChasmSideEffectBufferSize = NewGlobalIntSetting(
 		"history.memoryTimerProcessorChasmSideEffectBufferSize",
 		64,
-		"Maximum speculative CHASM side effects waiting for a handler per history host.",
+		"Maximum speculative CHASM side effects without a destination waiting for a handler per history host.",
 	)
 	MemoryTimerProcessorChasmSpeculativeSideEffectTaskBatchSize = NewGlobalIntSetting(
 		"history.memoryTimerProcessorChasmSpeculativeSideEffectTaskBatchSize",

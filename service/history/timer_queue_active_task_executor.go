@@ -49,7 +49,7 @@ import (
 type (
 	timerQueueActiveTaskExecutor struct {
 		*timerQueueTaskExecutorBase
-		submitSideEffect   func(ctasks.Runnable) bool
+		submitSideEffect   func(tasks.TaskGroupNamespaceIDAndDestination, ctasks.Runnable) bool
 		circuitBreakerPool *circuitbreakerpool.OutboundQueueCircuitBreakerPool
 	}
 )
@@ -1367,7 +1367,7 @@ func (t *timerQueueActiveTaskExecutor) submitChasmSideEffects(
 	caller := headers.GetCallerInfo(ctx)
 	for _, task := range sideEffects {
 		work := &chasmSideEffectWork{executor: t, completion: completion, tree: tree, wakeup: wakeup, task: task, caller: caller}
-		if !t.submitSideEffect(work) {
+		if !t.submitSideEffect(task.OutboundKey(wakeup.NamespaceID), work) {
 			tree.DeferSpeculativeTask(task, now.Add(chasmSpeculativeTaskRetryDelay))
 		}
 	}

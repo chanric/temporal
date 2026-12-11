@@ -3149,7 +3149,7 @@ func (s *timerQueueActiveTaskExecutorSuite) TestChasmMemoryTimerTask_PersistNow(
 
 func captureChasmSideEffects(executor *timerQueueActiveTaskExecutor) func() {
 	var jobs []ctasks.Runnable
-	executor.submitSideEffect = func(job ctasks.Runnable) bool {
+	executor.submitSideEffect = func(_ tasks.TaskGroupNamespaceIDAndDestination, job ctasks.Runnable) bool {
 		jobs = append(jobs, job)
 		return true
 	}
