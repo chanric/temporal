@@ -84,18 +84,35 @@ func (s *GroupByScheduler[K, T]) TrySubmit(task T) bool {
 		return true
 	}
 	key := s.options.KeyFn(task)
-	sched := s.getOrCreateScheduler(key)
-	return sched.TrySubmit(s.options.RunnableFactory(task))
+	return s.TrySubmitRunnable(key, s.options.RunnableFactory(task))
 }
 
-// getOrCreateSchedulerForTask gets an existing scheduler for the given key or creates one if needed.
+// TrySubmitRunnable submits work to the same worker pool as tasks with the given key.
+func (s *GroupByScheduler[K, T]) TrySubmitRunnable(key K, work Runnable) bool {
+	sched := s.getOrCreateScheduler(key)
+	if sched == nil {
+		work.Abort()
+		return true
+	}
+	return sched.TrySubmit(work)
+}
+
+// getOrCreateScheduler returns nil once shutdown starts.
 func (s *GroupByScheduler[K, T]) getOrCreateScheduler(key K) RunnableScheduler {
 	s.mu.RLock()
+	if s.stopped.Load() {
+		s.mu.RUnlock()
+		return nil
+	}
 	sched, ok := s.schedulers[key]
 	s.mu.RUnlock()
 	if !ok {
 		s.mu.Lock()
-		// Check again in case the map was populated between releasing and aquiring the lock.
+		if s.stopped.Load() {
+			s.mu.Unlock()
+			return nil
+		}
+		// Another submitter may have created the group.
 		if sched, ok = s.schedulers[key]; !ok {
 			sched = s.options.SchedulerFactory(key)
 			s.schedulers[key] = sched
