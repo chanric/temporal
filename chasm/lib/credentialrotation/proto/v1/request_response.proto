@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package temporal.server.chasm.lib.credentialrotation.proto.v1;
+
+import "temporal/server/api/credentialrotation/v1/message.proto";
+
+option go_package = "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb;credentialrotationpb";
+
+// CreateRotationRequest creates a rotation and starts issuing its first key.
+message CreateRotationRequest {
+  // Internal namespace ID (UUID).
+  string namespace_id = 1;
+  // ARN of the secret, which identifies the rotation.
+  string secret_arn = 2;
+  // Name of the namespace the keys grant access to.
+  string namespace = 3;
+  // Makes retries of the same create request return the same rotation.
+  string request_id = 4;
+  // Settings of the new rotation.
+  temporal.server.api.credentialrotation.v1.CredentialRotationSettings settings = 5;
+}
+
+// CreateRotationResponse returns the created rotation.
+message CreateRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+// DescribeRotationRequest reads a rotation.
+message DescribeRotationRequest {
+  // Internal namespace ID (UUID).
+  string namespace_id = 1;
+  // ARN of the secret, which identifies the rotation.
+  string secret_arn = 2;
+}
+
+// DescribeRotationResponse returns the rotation.
+message DescribeRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+// PauseRotationRequest stops scheduled rotations.
+message PauseRotationRequest {
+  // Internal namespace ID (UUID).
+  string namespace_id = 1;
+  // ARN of the secret, which identifies the rotation.
+  string secret_arn = 2;
+}
+
+// PauseRotationResponse returns the rotation.
+message PauseRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+// UnpauseRotationRequest resumes scheduled rotations.
+message UnpauseRotationRequest {
+  // Internal namespace ID (UUID).
+  string namespace_id = 1;
+  // ARN of the secret, which identifies the rotation.
+  string secret_arn = 2;
+}
+
+// UnpauseRotationResponse returns the rotation.
+message UnpauseRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+// RotateNowRequest starts an attempt without waiting for the schedule.
+message RotateNowRequest {
+  // Internal namespace ID (UUID).
+  string namespace_id = 1;
+  // ARN of the secret, which identifies the rotation.
+  string secret_arn = 2;
+  // Makes retries of the same request create at most one key.
+  string request_id = 3;
+}
+
+// RotateNowResponse returns the rotation.
+message RotateNowResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+// DeleteRotationRequest closes a rotation. The secret and issued keys are left alone.
+message DeleteRotationRequest {
+  // Internal namespace ID (UUID).
+  string namespace_id = 1;
+  // ARN of the secret, which identifies the rotation.
+  string secret_arn = 2;
+}
+
+// DeleteRotationResponse returns the rotation.
+message DeleteRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}

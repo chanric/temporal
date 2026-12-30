@@ -72,6 +72,12 @@ const (
 	AdminService_ListExecutions_FullMethodName                      = "/temporal.server.api.adminservice.v1.AdminService/ListExecutions"
 	AdminService_CountExecutions_FullMethodName                     = "/temporal.server.api.adminservice.v1.AdminService/CountExecutions"
 	AdminService_CloseNamespaceRestore_FullMethodName               = "/temporal.server.api.adminservice.v1.AdminService/CloseNamespaceRestore"
+	AdminService_CreateCredentialRotation_FullMethodName            = "/temporal.server.api.adminservice.v1.AdminService/CreateCredentialRotation"
+	AdminService_DescribeCredentialRotation_FullMethodName          = "/temporal.server.api.adminservice.v1.AdminService/DescribeCredentialRotation"
+	AdminService_PauseCredentialRotation_FullMethodName             = "/temporal.server.api.adminservice.v1.AdminService/PauseCredentialRotation"
+	AdminService_UnpauseCredentialRotation_FullMethodName           = "/temporal.server.api.adminservice.v1.AdminService/UnpauseCredentialRotation"
+	AdminService_RotateCredentialNow_FullMethodName                 = "/temporal.server.api.adminservice.v1.AdminService/RotateCredentialNow"
+	AdminService_DeleteCredentialRotation_FullMethodName            = "/temporal.server.api.adminservice.v1.AdminService/DeleteCredentialRotation"
 )
 
 // AdminServiceClient is the client API for AdminService service.
@@ -191,6 +197,25 @@ type AdminServiceClient interface {
 	// FAILED_PRECONDITION if restore_id is not the namespace's current restore or the restore
 	// has already closed in another state. A repeated call with the same state returns OK.
 	CloseNamespaceRestore(ctx context.Context, in *CloseNamespaceRestoreRequest, opts ...grpc.CallOption) (*CloseNamespaceRestoreResponse, error)
+	// (-- api-linter: core::0133::method-signature=disabled
+	//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+	// (-- api-linter: core::0133::response-message-name=disabled
+	//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+	// (-- api-linter: core::0133::http-uri-parent=disabled
+	//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+	// CreateCredentialRotation creates a rotation that keeps an AWS Secrets Manager secret supplied with fresh API keys. Returns
+	// ALREADY_EXISTS while the secret has an open rotation in the namespace.
+	CreateCredentialRotation(ctx context.Context, in *CreateCredentialRotationRequest, opts ...grpc.CallOption) (*CreateCredentialRotationResponse, error)
+	// DescribeCredentialRotation returns a rotation's settings, state and recent keys. Key values are never returned.
+	DescribeCredentialRotation(ctx context.Context, in *DescribeCredentialRotationRequest, opts ...grpc.CallOption) (*DescribeCredentialRotationResponse, error)
+	// PauseCredentialRotation stops scheduled rotations. A rotation in progress continues.
+	PauseCredentialRotation(ctx context.Context, in *PauseCredentialRotationRequest, opts ...grpc.CallOption) (*PauseCredentialRotationResponse, error)
+	// UnpauseCredentialRotation resumes scheduled rotations and starts one if it is overdue.
+	UnpauseCredentialRotation(ctx context.Context, in *UnpauseCredentialRotationRequest, opts ...grpc.CallOption) (*UnpauseCredentialRotationResponse, error)
+	// RotateCredentialNow creates a key at once, or retries the pending key.
+	RotateCredentialNow(ctx context.Context, in *RotateCredentialNowRequest, opts ...grpc.CallOption) (*RotateCredentialNowResponse, error)
+	// DeleteCredentialRotation stops a rotation. The secret is left unchanged and issued keys stay valid until they expire.
+	DeleteCredentialRotation(ctx context.Context, in *DeleteCredentialRotationRequest, opts ...grpc.CallOption) (*DeleteCredentialRotationResponse, error)
 }
 
 type adminServiceClient struct {
@@ -691,6 +716,60 @@ func (c *adminServiceClient) CloseNamespaceRestore(ctx context.Context, in *Clos
 	return out, nil
 }
 
+func (c *adminServiceClient) CreateCredentialRotation(ctx context.Context, in *CreateCredentialRotationRequest, opts ...grpc.CallOption) (*CreateCredentialRotationResponse, error) {
+	out := new(CreateCredentialRotationResponse)
+	err := c.cc.Invoke(ctx, AdminService_CreateCredentialRotation_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) DescribeCredentialRotation(ctx context.Context, in *DescribeCredentialRotationRequest, opts ...grpc.CallOption) (*DescribeCredentialRotationResponse, error) {
+	out := new(DescribeCredentialRotationResponse)
+	err := c.cc.Invoke(ctx, AdminService_DescribeCredentialRotation_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) PauseCredentialRotation(ctx context.Context, in *PauseCredentialRotationRequest, opts ...grpc.CallOption) (*PauseCredentialRotationResponse, error) {
+	out := new(PauseCredentialRotationResponse)
+	err := c.cc.Invoke(ctx, AdminService_PauseCredentialRotation_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) UnpauseCredentialRotation(ctx context.Context, in *UnpauseCredentialRotationRequest, opts ...grpc.CallOption) (*UnpauseCredentialRotationResponse, error) {
+	out := new(UnpauseCredentialRotationResponse)
+	err := c.cc.Invoke(ctx, AdminService_UnpauseCredentialRotation_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) RotateCredentialNow(ctx context.Context, in *RotateCredentialNowRequest, opts ...grpc.CallOption) (*RotateCredentialNowResponse, error) {
+	out := new(RotateCredentialNowResponse)
+	err := c.cc.Invoke(ctx, AdminService_RotateCredentialNow_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *adminServiceClient) DeleteCredentialRotation(ctx context.Context, in *DeleteCredentialRotationRequest, opts ...grpc.CallOption) (*DeleteCredentialRotationResponse, error) {
+	out := new(DeleteCredentialRotationResponse)
+	err := c.cc.Invoke(ctx, AdminService_DeleteCredentialRotation_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AdminServiceServer is the server API for AdminService service.
 // All implementations must embed UnimplementedAdminServiceServer
 // for forward compatibility
@@ -808,6 +887,25 @@ type AdminServiceServer interface {
 	// FAILED_PRECONDITION if restore_id is not the namespace's current restore or the restore
 	// has already closed in another state. A repeated call with the same state returns OK.
 	CloseNamespaceRestore(context.Context, *CloseNamespaceRestoreRequest) (*CloseNamespaceRestoreResponse, error)
+	// (-- api-linter: core::0133::method-signature=disabled
+	//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+	// (-- api-linter: core::0133::response-message-name=disabled
+	//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+	// (-- api-linter: core::0133::http-uri-parent=disabled
+	//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+	// CreateCredentialRotation creates a rotation that keeps an AWS Secrets Manager secret supplied with fresh API keys. Returns
+	// ALREADY_EXISTS while the secret has an open rotation in the namespace.
+	CreateCredentialRotation(context.Context, *CreateCredentialRotationRequest) (*CreateCredentialRotationResponse, error)
+	// DescribeCredentialRotation returns a rotation's settings, state and recent keys. Key values are never returned.
+	DescribeCredentialRotation(context.Context, *DescribeCredentialRotationRequest) (*DescribeCredentialRotationResponse, error)
+	// PauseCredentialRotation stops scheduled rotations. A rotation in progress continues.
+	PauseCredentialRotation(context.Context, *PauseCredentialRotationRequest) (*PauseCredentialRotationResponse, error)
+	// UnpauseCredentialRotation resumes scheduled rotations and starts one if it is overdue.
+	UnpauseCredentialRotation(context.Context, *UnpauseCredentialRotationRequest) (*UnpauseCredentialRotationResponse, error)
+	// RotateCredentialNow creates a key at once, or retries the pending key.
+	RotateCredentialNow(context.Context, *RotateCredentialNowRequest) (*RotateCredentialNowResponse, error)
+	// DeleteCredentialRotation stops a rotation. The secret is left unchanged and issued keys stay valid until they expire.
+	DeleteCredentialRotation(context.Context, *DeleteCredentialRotationRequest) (*DeleteCredentialRotationResponse, error)
 	mustEmbedUnimplementedAdminServiceServer()
 }
 
@@ -970,6 +1068,24 @@ func (UnimplementedAdminServiceServer) CountExecutions(context.Context, *CountEx
 }
 func (UnimplementedAdminServiceServer) CloseNamespaceRestore(context.Context, *CloseNamespaceRestoreRequest) (*CloseNamespaceRestoreResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CloseNamespaceRestore not implemented")
+}
+func (UnimplementedAdminServiceServer) CreateCredentialRotation(context.Context, *CreateCredentialRotationRequest) (*CreateCredentialRotationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateCredentialRotation not implemented")
+}
+func (UnimplementedAdminServiceServer) DescribeCredentialRotation(context.Context, *DescribeCredentialRotationRequest) (*DescribeCredentialRotationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DescribeCredentialRotation not implemented")
+}
+func (UnimplementedAdminServiceServer) PauseCredentialRotation(context.Context, *PauseCredentialRotationRequest) (*PauseCredentialRotationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PauseCredentialRotation not implemented")
+}
+func (UnimplementedAdminServiceServer) UnpauseCredentialRotation(context.Context, *UnpauseCredentialRotationRequest) (*UnpauseCredentialRotationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UnpauseCredentialRotation not implemented")
+}
+func (UnimplementedAdminServiceServer) RotateCredentialNow(context.Context, *RotateCredentialNowRequest) (*RotateCredentialNowResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RotateCredentialNow not implemented")
+}
+func (UnimplementedAdminServiceServer) DeleteCredentialRotation(context.Context, *DeleteCredentialRotationRequest) (*DeleteCredentialRotationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteCredentialRotation not implemented")
 }
 func (UnimplementedAdminServiceServer) mustEmbedUnimplementedAdminServiceServer() {}
 
@@ -1928,6 +2044,114 @@ func _AdminService_CloseNamespaceRestore_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AdminService_CreateCredentialRotation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCredentialRotationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).CreateCredentialRotation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_CreateCredentialRotation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).CreateCredentialRotation(ctx, req.(*CreateCredentialRotationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_DescribeCredentialRotation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DescribeCredentialRotationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).DescribeCredentialRotation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_DescribeCredentialRotation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).DescribeCredentialRotation(ctx, req.(*DescribeCredentialRotationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_PauseCredentialRotation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PauseCredentialRotationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).PauseCredentialRotation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_PauseCredentialRotation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).PauseCredentialRotation(ctx, req.(*PauseCredentialRotationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_UnpauseCredentialRotation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnpauseCredentialRotationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).UnpauseCredentialRotation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_UnpauseCredentialRotation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).UnpauseCredentialRotation(ctx, req.(*UnpauseCredentialRotationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_RotateCredentialNow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RotateCredentialNowRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).RotateCredentialNow(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_RotateCredentialNow_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).RotateCredentialNow(ctx, req.(*RotateCredentialNowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AdminService_DeleteCredentialRotation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCredentialRotationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AdminServiceServer).DeleteCredentialRotation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AdminService_DeleteCredentialRotation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AdminServiceServer).DeleteCredentialRotation(ctx, req.(*DeleteCredentialRotationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AdminService_ServiceDesc is the grpc.ServiceDesc for AdminService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2138,6 +2362,30 @@ var AdminService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CloseNamespaceRestore",
 			Handler:    _AdminService_CloseNamespaceRestore_Handler,
+		},
+		{
+			MethodName: "CreateCredentialRotation",
+			Handler:    _AdminService_CreateCredentialRotation_Handler,
+		},
+		{
+			MethodName: "DescribeCredentialRotation",
+			Handler:    _AdminService_DescribeCredentialRotation_Handler,
+		},
+		{
+			MethodName: "PauseCredentialRotation",
+			Handler:    _AdminService_PauseCredentialRotation_Handler,
+		},
+		{
+			MethodName: "UnpauseCredentialRotation",
+			Handler:    _AdminService_UnpauseCredentialRotation_Handler,
+		},
+		{
+			MethodName: "RotateCredentialNow",
+			Handler:    _AdminService_RotateCredentialNow_Handler,
+		},
+		{
+			MethodName: "DeleteCredentialRotation",
+			Handler:    _AdminService_DeleteCredentialRotation_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

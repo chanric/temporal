@@ -66,6 +66,8 @@ var (
 	HTTPRequestFaultGeneratorByNamespaceName  = testxhooks.NewKey[httpfaults.RequestCallback, namespace.Name]()
 	HTTPResponseFaultGeneratorByNamespaceID   = testxhooks.NewKey[httpfaults.ResponseCallback, namespace.ID]()
 	HTTPResponseFaultGeneratorByNamespaceName = testxhooks.NewKey[httpfaults.ResponseCallback, namespace.Name]()
+	// CredentialRotationPublishSecret receives the secret ARN, request token and value instead of the secret store.
+	CredentialRotationPublishSecret = testxhooks.NewKey[func(ctx context.Context, secretARN, requestToken, value string) error, namespace.ID]()
 )
 
 const (

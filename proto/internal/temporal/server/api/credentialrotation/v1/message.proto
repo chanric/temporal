@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package temporal.server.api.credentialrotation.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go.temporal.io/server/api/credentialrotation/v1;credentialrotation";
+
+// CredentialRotationSettings are fixed when a rotation is created.
+message CredentialRotationSettings {
+  reserved 3;
+  reserved "overlap";
+
+  // ARN of the AWS Secrets Manager secret to write to.
+  string secret_arn = 1;
+  // Time between scheduled rotations. Defaults to 80% of the key lifetime.
+  google.protobuf.Duration rotate_every = 2;
+  // ARN of the AWS role the server assumes.
+  string role_arn = 4;
+  // External ID the server sends when it assumes the role.
+  string external_id = 5;
+  // Subject claim of the issued keys.
+  string subject = 6;
+  // Time from issuance to expiration. Defaults to 30 days when both durations are omitted.
+  // With only rotate_every set, the default adds 25% of that interval, capped at seven extra days.
+  google.protobuf.Duration key_lifetime = 7;
+}
+
+// CredentialRotationKey describes an issued key. It never holds the key itself.
+message CredentialRotationKey {
+  // State is the state of an issued key.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    // The key is reserved and has not been published.
+    STATE_PENDING = 1;
+    // The key was written to the secret.
+    STATE_PUBLISHED = 2;
+    // The key was replaced before the server learned whether it was written to the secret.
+    STATE_UNCONFIRMED = 3;
+  }
+
+  // Unique ID of the key, also used as its JWT ID.
+  string key_id = 1;
+  // Time the key was issued.
+  google.protobuf.Timestamp issue_time = 2;
+  // Time the key stops being valid.
+  google.protobuf.Timestamp expiration_time = 3;
+  // Time the key was written to the secret.
+  google.protobuf.Timestamp publish_time = 4;
+  // State of the key.
+  State state = 5;
+}
+
+// CredentialRotationFailure describes a failed attempt.
+message CredentialRotationFailure {
+  // Class of the failure.
+  CredentialRotationFailureType type = 1;
+  // Error code returned by AWS, if any.
+  string code = 2;
+  // Fixed description of the failure type.
+  string message = 3;
+  // Time the attempt failed.
+  google.protobuf.Timestamp failure_time = 4;
+}
+
+// CredentialRotationInfo describes a rotation to an operator.
+message CredentialRotationInfo {
+  // Settings with defaults resolved at creation.
+  CredentialRotationSettings settings = 1;
+  // State of the rotation.
+  CredentialRotationState state = 2;
+  // Whether scheduled rotations are stopped.
+  bool paused = 3;
+  // Keys that may still be valid.
+  repeated CredentialRotationKey keys = 4;
+  // ID of the key most recently written to the secret.
+  string current_key_id = 5;
+  // Number of attempts made to publish the pending key.
+  int32 attempt = 6;
+  // Time the rotation was created.
+  google.protobuf.Timestamp create_time = 7;
+  // Time the next key is due.
+  google.protobuf.Timestamp next_rotation_time = 8;
+  // Time of the next attempt to publish the pending key.
+  google.protobuf.Timestamp next_attempt_time = 9;
+  // Most recent failure since the last published key.
+  CredentialRotationFailure last_failure = 10;
+  // Whether half of the overlap has passed without a new key.
+  bool expiry_risk = 11;
+  // Latest expiry among the listed keys.
+  google.protobuf.Timestamp latest_expiration_time = 12;
+}
+
+// CredentialRotationState is the state of a credential rotation.
+enum CredentialRotationState {
+  CREDENTIAL_ROTATION_STATE_UNSPECIFIED = 0;
+  // A key is being issued and published.
+  CREDENTIAL_ROTATION_STATE_ROTATING = 1;
+  // The last attempt failed and the next one has not started.
+  CREDENTIAL_ROTATION_STATE_BACKING_OFF = 2;
+  // The current key is published and the next rotation has not started.
+  CREDENTIAL_ROTATION_STATE_SCHEDULED = 3;
+  // The rotation is closed.
+  CREDENTIAL_ROTATION_STATE_DELETED = 4;
+}
+
+// CredentialRotationFailureType classifies why an attempt failed.
+enum CredentialRotationFailureType {
+  CREDENTIAL_ROTATION_FAILURE_TYPE_UNSPECIFIED = 0;
+  // The signing key is not configured or cannot be loaded.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_SIGNING_KEY = 1;
+  // The server could not get AWS credentials or assume the configured role.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_ASSUME_ROLE = 2;
+  // AWS denied access to the secret.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_ACCESS_DENIED = 3;
+  // The secret does not exist.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_SECRET_NOT_FOUND = 4;
+  // The request token was already used with different content.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_REQUEST_TOKEN_CONFLICT = 5;
+  // AWS limited the request rate.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_THROTTLED = 6;
+  // The attempt ran out of time.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_TIMEOUT = 7;
+  // Any other failure.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_OTHER = 8;
+  // This server would refuse the issued key, so it was not written to the secret.
+  CREDENTIAL_ROTATION_FAILURE_TYPE_KEY_REFUSED = 9;
+}

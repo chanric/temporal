@@ -146,6 +146,21 @@ func (c *retryableClient) CountExecutions(
 	return resp, err
 }
 
+func (c *retryableClient) CreateCredentialRotation(
+	ctx context.Context,
+	request *adminservice.CreateCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.CreateCredentialRotationResponse, error) {
+	var resp *adminservice.CreateCredentialRotationResponse
+	op := func(ctx context.Context) error {
+		var err error
+		resp, err = c.client.CreateCredentialRotation(ctx, request, opts...)
+		return err
+	}
+	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
+	return resp, err
+}
+
 func (c *retryableClient) DeepHealthCheck(
 	ctx context.Context,
 	request *adminservice.DeepHealthCheckRequest,
@@ -155,6 +170,21 @@ func (c *retryableClient) DeepHealthCheck(
 	op := func(ctx context.Context) error {
 		var err error
 		resp, err = c.client.DeepHealthCheck(ctx, request, opts...)
+		return err
+	}
+	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
+	return resp, err
+}
+
+func (c *retryableClient) DeleteCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DeleteCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.DeleteCredentialRotationResponse, error) {
+	var resp *adminservice.DeleteCredentialRotationResponse
+	op := func(ctx context.Context) error {
+		var err error
+		resp, err = c.client.DeleteCredentialRotation(ctx, request, opts...)
 		return err
 	}
 	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
@@ -185,6 +215,21 @@ func (c *retryableClient) DescribeCluster(
 	op := func(ctx context.Context) error {
 		var err error
 		resp, err = c.client.DescribeCluster(ctx, request, opts...)
+		return err
+	}
+	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
+	return resp, err
+}
+
+func (c *retryableClient) DescribeCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DescribeCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.DescribeCredentialRotationResponse, error) {
+	var resp *adminservice.DescribeCredentialRotationResponse
+	op := func(ctx context.Context) error {
+		var err error
+		resp, err = c.client.DescribeCredentialRotation(ctx, request, opts...)
 		return err
 	}
 	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
@@ -611,6 +656,21 @@ func (c *retryableClient) MigrateSchedule(
 	return resp, err
 }
 
+func (c *retryableClient) PauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.PauseCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.PauseCredentialRotationResponse, error) {
+	var resp *adminservice.PauseCredentialRotationResponse
+	op := func(ctx context.Context) error {
+		var err error
+		resp, err = c.client.PauseCredentialRotation(ctx, request, opts...)
+		return err
+	}
+	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
+	return resp, err
+}
+
 func (c *retryableClient) PurgeDLQMessages(
 	ctx context.Context,
 	request *adminservice.PurgeDLQMessagesRequest,
@@ -746,6 +806,21 @@ func (c *retryableClient) ResendReplicationTasks(
 	return resp, err
 }
 
+func (c *retryableClient) RotateCredentialNow(
+	ctx context.Context,
+	request *adminservice.RotateCredentialNowRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.RotateCredentialNowResponse, error) {
+	var resp *adminservice.RotateCredentialNowResponse
+	op := func(ctx context.Context) error {
+		var err error
+		resp, err = c.client.RotateCredentialNow(ctx, request, opts...)
+		return err
+	}
+	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
+	return resp, err
+}
+
 func (c *retryableClient) StartAdminBatchOperation(
 	ctx context.Context,
 	request *adminservice.StartAdminBatchOperationRequest,
@@ -770,6 +845,21 @@ func (c *retryableClient) SyncWorkflowState(
 	op := func(ctx context.Context) error {
 		var err error
 		resp, err = c.client.SyncWorkflowState(ctx, request, opts...)
+		return err
+	}
+	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
+	return resp, err
+}
+
+func (c *retryableClient) UnpauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.UnpauseCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.UnpauseCredentialRotationResponse, error) {
+	var resp *adminservice.UnpauseCredentialRotationResponse
+	op := func(ctx context.Context) error {
+		var err error
+		resp, err = c.client.UnpauseCredentialRotation(ctx, request, opts...)
 		return err
 	}
 	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)

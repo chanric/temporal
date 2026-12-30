@@ -11,6 +11,8 @@ import (
 	"go.temporal.io/server/chasm"
 	"go.temporal.io/server/chasm/lib/activity"
 	chasmcallback "go.temporal.io/server/chasm/lib/callback"
+	"go.temporal.io/server/chasm/lib/credentialrotation"
+	credentialrotationpb "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb/v1"
 	"go.temporal.io/server/chasm/lib/namespacereplication"
 	namespacereplicationpb "go.temporal.io/server/chasm/lib/namespacereplication/gen/namespacereplicationpb/v1"
 	chasmnexus "go.temporal.io/server/chasm/lib/nexusoperation"
@@ -94,6 +96,7 @@ var Module = fx.Options(
 	resource.Module,
 	chasmtests.Module,
 	chasmworker.FrontendModule,
+	credentialrotation.FrontendModule,
 	scheduler.Module,
 	workerdeployment.Module,
 	// Note that with this approach routes may be registered in arbitrary order.
@@ -893,6 +896,7 @@ func AdminHandlerProvider(
 	namespaceDataMerger nsreplication.NamespaceDataMerger,
 	repairPolicy nsreplication.RepairPolicy,
 	schedulerClient schedulerpb.SchedulerServiceClient,
+	credentialRotationClient credentialrotationpb.CredentialRotationServiceClient,
 	metricsHandler metrics.Handler,
 	namespaceDLQHandler nsreplication.DLQMessageHandler,
 	namespaceMutationExecutor nsreplication.MutationTaskExecutor,
@@ -928,6 +932,7 @@ func AdminHandlerProvider(
 		namespaceDataMerger,
 		repairPolicy,
 		schedulerClient,
+		credentialRotationClient,
 		metricsHandler,
 		taskCategoryRegistry,
 		matchingClient,

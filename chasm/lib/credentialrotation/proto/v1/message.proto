@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package temporal.server.chasm.lib.credentialrotation.proto.v1;
+
+import "google/protobuf/timestamp.proto";
+import "temporal/server/api/credentialrotation/v1/message.proto";
+
+option go_package = "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb;credentialrotationpb";
+
+// RotationState is the saved state of a rotation.
+message RotationState {
+  // Settings the rotation was created with.
+  temporal.server.api.credentialrotation.v1.CredentialRotationSettings settings = 1;
+  // State of the rotation.
+  temporal.server.api.credentialrotation.v1.CredentialRotationState state = 2;
+  // Whether scheduled rotations are stopped.
+  bool paused = 3;
+  // Keys that may still be valid. Expired keys are removed when a key is reserved.
+  repeated temporal.server.api.credentialrotation.v1.CredentialRotationKey keys = 4;
+  // ID of the key being published. Empty when no key is pending.
+  string pending_key_id = 5;
+  // ID of the key most recently written to the secret.
+  string current_key_id = 6;
+  // Number of attempts made to publish the pending key.
+  int32 attempt = 7;
+  // Time the rotation was created.
+  google.protobuf.Timestamp create_time = 8;
+  // Time the next key is due.
+  google.protobuf.Timestamp next_rotation_time = 9;
+  // Time of the next attempt to publish the pending key.
+  google.protobuf.Timestamp next_attempt_time = 10;
+  // Most recent failure since the last published key.
+  temporal.server.api.credentialrotation.v1.CredentialRotationFailure last_failure = 11;
+}

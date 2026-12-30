@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package temporal.server.chasm.lib.credentialrotation.proto.v1;
+
+import "chasm/lib/credentialrotation/proto/v1/request_response.proto";
+import "temporal/server/api/routing/v1/extension.proto";
+
+option go_package = "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb;credentialrotationpb";
+
+// CredentialRotationService manages credential rotations.
+service CredentialRotationService {
+  // CreateRotation creates a rotation and starts issuing its first key.
+  rpc CreateRotation(CreateRotationRequest) returns (CreateRotationResponse) {
+    option (temporal.server.api.routing.v1.routing).business_id = "secret_arn";
+  }
+
+  // DescribeRotation reads a rotation.
+  rpc DescribeRotation(DescribeRotationRequest) returns (DescribeRotationResponse) {
+    option (temporal.server.api.routing.v1.routing).business_id = "secret_arn";
+  }
+
+  // PauseRotation stops scheduled rotations. A rotation in progress continues.
+  rpc PauseRotation(PauseRotationRequest) returns (PauseRotationResponse) {
+    option (temporal.server.api.routing.v1.routing).business_id = "secret_arn";
+  }
+
+  // UnpauseRotation resumes scheduled rotations and starts one if it is overdue.
+  rpc UnpauseRotation(UnpauseRotationRequest) returns (UnpauseRotationResponse) {
+    option (temporal.server.api.routing.v1.routing).business_id = "secret_arn";
+  }
+
+  // RotateNow creates a key at once, or retries the pending key.
+  rpc RotateNow(RotateNowRequest) returns (RotateNowResponse) {
+    option (temporal.server.api.routing.v1.routing).business_id = "secret_arn";
+  }
+
+  // DeleteRotation closes a rotation. The secret and issued keys are left alone.
+  rpc DeleteRotation(DeleteRotationRequest) returns (DeleteRotationResponse) {
+    option (temporal.server.api.routing.v1.routing).business_id = "secret_arn";
+  }
+}

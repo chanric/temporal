@@ -45,9 +45,17 @@ func (wt *WorkflowTags) extractFromAdminServiceServerMessage(message any) []tag.
 		return nil
 	case *adminservice.CountExecutionsResponse:
 		return nil
+	case *adminservice.CreateCredentialRotationRequest:
+		return nil
+	case *adminservice.CreateCredentialRotationResponse:
+		return nil
 	case *adminservice.DeepHealthCheckRequest:
 		return nil
 	case *adminservice.DeepHealthCheckResponse:
+		return nil
+	case *adminservice.DeleteCredentialRotationRequest:
+		return nil
+	case *adminservice.DeleteCredentialRotationResponse:
 		return nil
 	case *adminservice.DeleteWorkflowExecutionRequest:
 		return []tag.Tag{
@@ -59,6 +67,10 @@ func (wt *WorkflowTags) extractFromAdminServiceServerMessage(message any) []tag.
 	case *adminservice.DescribeClusterRequest:
 		return nil
 	case *adminservice.DescribeClusterResponse:
+		return nil
+	case *adminservice.DescribeCredentialRotationRequest:
+		return nil
+	case *adminservice.DescribeCredentialRotationResponse:
 		return nil
 	case *adminservice.DescribeDLQJobRequest:
 		return nil
@@ -190,6 +202,10 @@ func (wt *WorkflowTags) extractFromAdminServiceServerMessage(message any) []tag.
 		return nil
 	case *adminservice.MigrateScheduleResponse:
 		return nil
+	case *adminservice.PauseCredentialRotationRequest:
+		return nil
+	case *adminservice.PauseCredentialRotationResponse:
+		return nil
 	case *adminservice.PurgeDLQMessagesRequest:
 		return nil
 	case *adminservice.PurgeDLQMessagesResponse:
@@ -238,6 +254,10 @@ func (wt *WorkflowTags) extractFromAdminServiceServerMessage(message any) []tag.
 		}
 	case *adminservice.ResendReplicationTasksResponse:
 		return nil
+	case *adminservice.RotateCredentialNowRequest:
+		return nil
+	case *adminservice.RotateCredentialNowResponse:
+		return nil
 	case *adminservice.StartAdminBatchOperationRequest:
 		return nil
 	case *adminservice.StartAdminBatchOperationResponse:
@@ -250,6 +270,10 @@ func (wt *WorkflowTags) extractFromAdminServiceServerMessage(message any) []tag.
 			tag.WorkflowRunID(r.GetExecution().GetRunId()),
 		}
 	case *adminservice.SyncWorkflowStateResponse:
+		return nil
+	case *adminservice.UnpauseCredentialRotationRequest:
+		return nil
+	case *adminservice.UnpauseCredentialRotationResponse:
 		return nil
 	default:
 		return nil

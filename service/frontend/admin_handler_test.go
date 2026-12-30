@@ -28,6 +28,7 @@ import (
 	"go.temporal.io/server/api/adminservice/v1"
 	"go.temporal.io/server/api/adminservicemock/v1"
 	commonspb "go.temporal.io/server/api/common/v1"
+	credentialrotationspb "go.temporal.io/server/api/credentialrotation/v1"
 	enumsspb "go.temporal.io/server/api/enums/v1"
 	"go.temporal.io/server/api/historyservice/v1"
 	"go.temporal.io/server/api/historyservicemock/v1"
@@ -37,11 +38,13 @@ import (
 	replicationspb "go.temporal.io/server/api/replication/v1"
 	taskqueuespb "go.temporal.io/server/api/taskqueue/v1"
 	"go.temporal.io/server/chasm"
+	credentialrotationpb "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb/v1"
 	chasmscheduler "go.temporal.io/server/chasm/lib/scheduler"
 	schedulerpb "go.temporal.io/server/chasm/lib/scheduler/gen/schedulerpb/v1"
 	chasmworkflow "go.temporal.io/server/chasm/lib/workflow"
 	clientmocks "go.temporal.io/server/client"
 	historyclient "go.temporal.io/server/client/history"
+	"go.temporal.io/server/common"
 	"go.temporal.io/server/common/clock"
 	"go.temporal.io/server/common/cluster"
 	"go.temporal.io/server/common/config"
@@ -218,6 +221,7 @@ func (s *adminHandlerSuite) SetupTest() {
 		nsreplication.NewNoopDataMerger(),
 		nil, // repair policy
 		nil, // schedulerClient - not needed for most admin handler tests
+		nil, // credentialRotationClient - set by the tests that need it
 		nil, // metricsHandler
 		tasks.NewDefaultTaskCategoryRegistry(),
 		s.mockResource.GetMatchingClient(),
@@ -3448,4 +3452,172 @@ func (s *adminHandlerSuite) TestDeleteWorkflowExecutionNamespaceResolution() {
 			protorequire.ProtoEqual(s.T(), &adminservice.DeleteWorkflowExecutionResponse{}, resp)
 		})
 	}
+}
+
+// fakeCredentialRotationClient records the last request and returns fixed results.
+type fakeCredentialRotationClient struct {
+	credentialrotationpb.CredentialRotationServiceClient
+
+	request proto.Message
+	info    *credentialrotationspb.CredentialRotationInfo
+	err     error
+}
+
+func (c *fakeCredentialRotationClient) CreateRotation(_ context.Context, request *credentialrotationpb.CreateRotationRequest, _ ...grpc.CallOption) (*credentialrotationpb.CreateRotationResponse, error) {
+	c.request = request
+	return &credentialrotationpb.CreateRotationResponse{Info: c.info}, c.err
+}
+
+func (c *fakeCredentialRotationClient) DescribeRotation(_ context.Context, request *credentialrotationpb.DescribeRotationRequest, _ ...grpc.CallOption) (*credentialrotationpb.DescribeRotationResponse, error) {
+	c.request = request
+	return &credentialrotationpb.DescribeRotationResponse{Info: c.info}, c.err
+}
+
+func (c *fakeCredentialRotationClient) PauseRotation(_ context.Context, request *credentialrotationpb.PauseRotationRequest, _ ...grpc.CallOption) (*credentialrotationpb.PauseRotationResponse, error) {
+	c.request = request
+	return &credentialrotationpb.PauseRotationResponse{Info: c.info}, c.err
+}
+
+func (c *fakeCredentialRotationClient) UnpauseRotation(_ context.Context, request *credentialrotationpb.UnpauseRotationRequest, _ ...grpc.CallOption) (*credentialrotationpb.UnpauseRotationResponse, error) {
+	c.request = request
+	return &credentialrotationpb.UnpauseRotationResponse{Info: c.info}, c.err
+}
+
+func (c *fakeCredentialRotationClient) RotateNow(_ context.Context, request *credentialrotationpb.RotateNowRequest, _ ...grpc.CallOption) (*credentialrotationpb.RotateNowResponse, error) {
+	c.request = request
+	return &credentialrotationpb.RotateNowResponse{Info: c.info}, c.err
+}
+
+func (c *fakeCredentialRotationClient) DeleteRotation(_ context.Context, request *credentialrotationpb.DeleteRotationRequest, _ ...grpc.CallOption) (*credentialrotationpb.DeleteRotationResponse, error) {
+	c.request = request
+	return &credentialrotationpb.DeleteRotationResponse{Info: c.info}, c.err
+}
+
+func (s *adminHandlerSuite) TestCredentialRotation() {
+	const secretARN = "arn:aws:secretsmanager:us-west-2:123456789012:secret:worker-key-AbCdEf"
+	namespaceName, namespaceID := s.namespace.String(), s.namespaceID.String()
+	settings := &credentialrotationspb.CredentialRotationSettings{SecretArn: secretARN, Subject: "worker"}
+	type infoResponse interface {
+		GetInfo() *credentialrotationspb.CredentialRotationInfo
+	}
+	ctx := s.T().Context()
+
+	for _, tc := range []struct {
+		name      string
+		callNil   func() (infoResponse, error)
+		call      func(namespaceName string, secretARN string) (infoResponse, error)
+		forwarded proto.Message
+	}{
+		{
+			name:    "create",
+			callNil: func() (infoResponse, error) { return s.handler.CreateCredentialRotation(ctx, nil) },
+			call: func(namespaceName string, secretARN string) (infoResponse, error) {
+				requestSettings := common.CloneProto(settings)
+				requestSettings.SecretArn = secretARN
+				return s.handler.CreateCredentialRotation(ctx, &adminservice.CreateCredentialRotationRequest{
+					Namespace: namespaceName, RequestId: "request-1", Settings: requestSettings,
+				})
+			},
+			forwarded: &credentialrotationpb.CreateRotationRequest{
+				NamespaceId: namespaceID, SecretArn: secretARN, Namespace: namespaceName, RequestId: "request-1", Settings: settings,
+			},
+		},
+		{
+			name:    "describe",
+			callNil: func() (infoResponse, error) { return s.handler.DescribeCredentialRotation(ctx, nil) },
+			call: func(namespaceName string, secretARN string) (infoResponse, error) {
+				return s.handler.DescribeCredentialRotation(ctx, &adminservice.DescribeCredentialRotationRequest{Namespace: namespaceName, SecretArn: secretARN})
+			},
+			forwarded: &credentialrotationpb.DescribeRotationRequest{NamespaceId: namespaceID, SecretArn: secretARN},
+		},
+		{
+			name:    "pause",
+			callNil: func() (infoResponse, error) { return s.handler.PauseCredentialRotation(ctx, nil) },
+			call: func(namespaceName string, secretARN string) (infoResponse, error) {
+				return s.handler.PauseCredentialRotation(ctx, &adminservice.PauseCredentialRotationRequest{Namespace: namespaceName, SecretArn: secretARN})
+			},
+			forwarded: &credentialrotationpb.PauseRotationRequest{NamespaceId: namespaceID, SecretArn: secretARN},
+		},
+		{
+			name:    "unpause",
+			callNil: func() (infoResponse, error) { return s.handler.UnpauseCredentialRotation(ctx, nil) },
+			call: func(namespaceName string, secretARN string) (infoResponse, error) {
+				return s.handler.UnpauseCredentialRotation(ctx, &adminservice.UnpauseCredentialRotationRequest{Namespace: namespaceName, SecretArn: secretARN})
+			},
+			forwarded: &credentialrotationpb.UnpauseRotationRequest{NamespaceId: namespaceID, SecretArn: secretARN},
+		},
+		{
+			name:    "rotate now",
+			callNil: func() (infoResponse, error) { return s.handler.RotateCredentialNow(ctx, nil) },
+			call: func(namespaceName string, secretARN string) (infoResponse, error) {
+				return s.handler.RotateCredentialNow(ctx, &adminservice.RotateCredentialNowRequest{Namespace: namespaceName, SecretArn: secretARN, RequestId: "request-1"})
+			},
+			forwarded: &credentialrotationpb.RotateNowRequest{NamespaceId: namespaceID, SecretArn: secretARN, RequestId: "request-1"},
+		},
+		{
+			name:    "delete",
+			callNil: func() (infoResponse, error) { return s.handler.DeleteCredentialRotation(ctx, nil) },
+			call: func(namespaceName string, secretARN string) (infoResponse, error) {
+				return s.handler.DeleteCredentialRotation(ctx, &adminservice.DeleteCredentialRotationRequest{Namespace: namespaceName, SecretArn: secretARN})
+			},
+			forwarded: &credentialrotationpb.DeleteRotationRequest{NamespaceId: namespaceID, SecretArn: secretARN},
+		},
+	} {
+		s.Run(tc.name, func() {
+			client := &fakeCredentialRotationClient{info: &credentialrotationspb.CredentialRotationInfo{CurrentKeyId: "key-1"}}
+			s.handler.credentialRotationClient = client
+
+			_, err := tc.callNil()
+			s.Require().Equal(errRequestNotSet, err)
+			_, err = tc.call("", secretARN)
+			s.Require().Equal(errNamespaceNotSet, err)
+			_, err = tc.call(namespaceName, "")
+			s.Require().Equal(errSecretARNNotSet, err)
+
+			missing := serviceerror.NewNamespaceNotFound("missing")
+			s.mockNamespaceCache.EXPECT().GetNamespaceID(namespace.Name("missing")).Return(namespace.EmptyID, missing)
+			_, err = tc.call("missing", secretARN)
+			s.Require().Equal(missing, err)
+			s.Require().Nil(client.request)
+
+			s.mockNamespaceCache.EXPECT().GetNamespaceID(s.namespace).Return(s.namespaceID, nil).Times(2)
+			response, err := tc.call(namespaceName, secretARN)
+			s.Require().NoError(err)
+			s.ProtoEqual(client.info, response.GetInfo())
+			s.ProtoEqual(tc.forwarded, client.request)
+
+			client.err = serviceerror.NewFailedPrecondition("refused")
+			_, err = tc.call(namespaceName, secretARN)
+			s.Require().Equal(client.err, err)
+		})
+	}
+}
+
+func (s *adminHandlerSuite) TestCreateCredentialRotationGeneratesRequestID() {
+	client := &fakeCredentialRotationClient{}
+	s.handler.credentialRotationClient = client
+	s.mockNamespaceCache.EXPECT().GetNamespaceID(s.namespace).Return(s.namespaceID, nil)
+	request := &adminservice.CreateCredentialRotationRequest{
+		Namespace: s.namespace.String(),
+		Settings:  &credentialrotationspb.CredentialRotationSettings{SecretArn: "secret"},
+	}
+	_, err := s.handler.CreateCredentialRotation(s.T().Context(), request)
+	s.Require().NoError(err)
+	forwarded, ok := client.request.(*credentialrotationpb.CreateRotationRequest)
+	s.Require().True(ok)
+	s.Require().NotEmpty(forwarded.GetRequestId())
+	s.Require().Empty(request.GetRequestId())
+}
+
+func (s *adminHandlerSuite) TestRotateCredentialNowGeneratesRequestID() {
+	client := &fakeCredentialRotationClient{}
+	s.handler.credentialRotationClient = client
+	s.mockNamespaceCache.EXPECT().GetNamespaceID(s.namespace).Return(s.namespaceID, nil)
+	request := &adminservice.RotateCredentialNowRequest{Namespace: s.namespace.String(), SecretArn: "secret"}
+	_, err := s.handler.RotateCredentialNow(s.T().Context(), request)
+	s.Require().NoError(err)
+	forwarded, ok := client.request.(*credentialrotationpb.RotateNowRequest)
+	s.Require().True(ok)
+	s.Require().NotEmpty(forwarded.GetRequestId())
+	s.Require().Empty(request.GetRequestId())
 }

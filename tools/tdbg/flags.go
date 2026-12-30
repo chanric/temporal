@@ -103,6 +103,12 @@ var (
 	FlagMaxHistoryPages            = "max-history-pages"
 	FlagResumeToken                = "resume-token"
 	FlagOutput                     = "output"
+	FlagSecretARN                  = "secret-arn"
+	FlagRotateEvery                = "rotate-every"
+	FlagKeyLifetime                = "key-lifetime"
+	FlagRoleARN                    = "role-arn"
+	FlagExternalID                 = "external-id"
+	FlagSubject                    = "subject"
 )
 
 var (

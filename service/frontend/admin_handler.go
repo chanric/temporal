@@ -36,6 +36,7 @@ import (
 	persistencespb "go.temporal.io/server/api/persistence/v1"
 	replicationspb "go.temporal.io/server/api/replication/v1"
 	"go.temporal.io/server/chasm"
+	credentialrotationpb "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb/v1"
 	chasmscheduler "go.temporal.io/server/chasm/lib/scheduler"
 	schedulerpb "go.temporal.io/server/chasm/lib/scheduler/gen/schedulerpb/v1"
 	"go.temporal.io/server/chasm/lib/workflow"
@@ -120,6 +121,7 @@ type (
 		chasmRegistry              *chasm.Registry
 		repairPolicy               nsreplication.RepairPolicy
 		schedulerClient            schedulerpb.SchedulerServiceClient
+		credentialRotationClient   credentialrotationpb.CredentialRotationServiceClient
 		metricsHandler             metrics.Handler
 		namespaceHandler           *namespaceHandler
 
@@ -158,6 +160,7 @@ type (
 		NamespaceDataMerger                 nsreplication.NamespaceDataMerger
 		RepairPolicy                        nsreplication.RepairPolicy
 		SchedulerClient                     schedulerpb.SchedulerServiceClient
+		CredentialRotationClient            credentialrotationpb.CredentialRotationServiceClient
 		MetricsHandler                      metrics.Handler
 
 		// DEPRECATED: only history service on server side is supposed to
@@ -224,6 +227,7 @@ func NewAdminHandler(
 		chasmRegistry:              args.ChasmRegistry,
 		repairPolicy:               args.RepairPolicy,
 		schedulerClient:            args.SchedulerClient,
+		credentialRotationClient:   args.CredentialRotationClient,
 		metricsHandler:             args.MetricsHandler,
 	}
 }
@@ -2767,4 +2771,177 @@ func (adh *AdminHandler) CountExecutions(
 	}
 
 	return adh.visibilityMgr.AdminCountExecutions(ctx, request)
+}
+
+// CreateCredentialRotation creates a rotation that keeps a secret supplied with fresh API keys.
+func (adh *AdminHandler) CreateCredentialRotation(
+	ctx context.Context,
+	request *adminservice.CreateCredentialRotationRequest,
+) (_ *adminservice.CreateCredentialRotationResponse, retErr error) {
+	defer log.CapturePanic(adh.logger, &retErr)
+	if request == nil {
+		return nil, errRequestNotSet
+	}
+	secretARN := request.GetSettings().GetSecretArn()
+	namespaceID, err := adh.credentialRotationNamespaceID(request.GetNamespace(), secretARN)
+	if err != nil {
+		return nil, err
+	}
+	requestID := request.GetRequestId()
+	if requestID == "" {
+		requestID = uuid.NewString()
+	}
+
+	response, err := adh.credentialRotationClient.CreateRotation(ctx, &credentialrotationpb.CreateRotationRequest{
+		NamespaceId: namespaceID,
+		SecretArn:   secretARN,
+		Namespace:   request.GetNamespace(),
+		RequestId:   requestID,
+		Settings:    request.GetSettings(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &adminservice.CreateCredentialRotationResponse{Info: response.GetInfo()}, nil
+}
+
+// DescribeCredentialRotation returns a rotation's settings, state and recent keys.
+func (adh *AdminHandler) DescribeCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DescribeCredentialRotationRequest,
+) (_ *adminservice.DescribeCredentialRotationResponse, retErr error) {
+	defer log.CapturePanic(adh.logger, &retErr)
+	if request == nil {
+		return nil, errRequestNotSet
+	}
+	namespaceID, err := adh.credentialRotationNamespaceID(request.GetNamespace(), request.GetSecretArn())
+	if err != nil {
+		return nil, err
+	}
+
+	response, err := adh.credentialRotationClient.DescribeRotation(ctx, &credentialrotationpb.DescribeRotationRequest{
+		NamespaceId: namespaceID,
+		SecretArn:   request.GetSecretArn(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &adminservice.DescribeCredentialRotationResponse{Info: response.GetInfo()}, nil
+}
+
+// PauseCredentialRotation stops scheduled rotations.
+func (adh *AdminHandler) PauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.PauseCredentialRotationRequest,
+) (_ *adminservice.PauseCredentialRotationResponse, retErr error) {
+	defer log.CapturePanic(adh.logger, &retErr)
+	if request == nil {
+		return nil, errRequestNotSet
+	}
+	namespaceID, err := adh.credentialRotationNamespaceID(request.GetNamespace(), request.GetSecretArn())
+	if err != nil {
+		return nil, err
+	}
+
+	response, err := adh.credentialRotationClient.PauseRotation(ctx, &credentialrotationpb.PauseRotationRequest{
+		NamespaceId: namespaceID,
+		SecretArn:   request.GetSecretArn(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &adminservice.PauseCredentialRotationResponse{Info: response.GetInfo()}, nil
+}
+
+// UnpauseCredentialRotation resumes scheduled rotations.
+func (adh *AdminHandler) UnpauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.UnpauseCredentialRotationRequest,
+) (_ *adminservice.UnpauseCredentialRotationResponse, retErr error) {
+	defer log.CapturePanic(adh.logger, &retErr)
+	if request == nil {
+		return nil, errRequestNotSet
+	}
+	namespaceID, err := adh.credentialRotationNamespaceID(request.GetNamespace(), request.GetSecretArn())
+	if err != nil {
+		return nil, err
+	}
+
+	response, err := adh.credentialRotationClient.UnpauseRotation(ctx, &credentialrotationpb.UnpauseRotationRequest{
+		NamespaceId: namespaceID,
+		SecretArn:   request.GetSecretArn(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &adminservice.UnpauseCredentialRotationResponse{Info: response.GetInfo()}, nil
+}
+
+// RotateCredentialNow creates a key at once, or retries the pending key.
+func (adh *AdminHandler) RotateCredentialNow(
+	ctx context.Context,
+	request *adminservice.RotateCredentialNowRequest,
+) (_ *adminservice.RotateCredentialNowResponse, retErr error) {
+	defer log.CapturePanic(adh.logger, &retErr)
+	if request == nil {
+		return nil, errRequestNotSet
+	}
+	namespaceID, err := adh.credentialRotationNamespaceID(request.GetNamespace(), request.GetSecretArn())
+	if err != nil {
+		return nil, err
+	}
+
+	requestID := request.GetRequestId()
+	if requestID == "" {
+		requestID = uuid.NewString()
+	}
+
+	response, err := adh.credentialRotationClient.RotateNow(ctx, &credentialrotationpb.RotateNowRequest{
+		NamespaceId: namespaceID,
+		SecretArn:   request.GetSecretArn(),
+		RequestId:   requestID,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &adminservice.RotateCredentialNowResponse{Info: response.GetInfo()}, nil
+}
+
+// DeleteCredentialRotation stops a rotation and leaves its secret unchanged.
+func (adh *AdminHandler) DeleteCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DeleteCredentialRotationRequest,
+) (_ *adminservice.DeleteCredentialRotationResponse, retErr error) {
+	defer log.CapturePanic(adh.logger, &retErr)
+	if request == nil {
+		return nil, errRequestNotSet
+	}
+	namespaceID, err := adh.credentialRotationNamespaceID(request.GetNamespace(), request.GetSecretArn())
+	if err != nil {
+		return nil, err
+	}
+
+	response, err := adh.credentialRotationClient.DeleteRotation(ctx, &credentialrotationpb.DeleteRotationRequest{
+		NamespaceId: namespaceID,
+		SecretArn:   request.GetSecretArn(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &adminservice.DeleteCredentialRotationResponse{Info: response.GetInfo()}, nil
+}
+
+// credentialRotationNamespaceID checks the fields that identify a rotation and resolves its namespace.
+func (adh *AdminHandler) credentialRotationNamespaceID(namespaceName string, secretARN string) (string, error) {
+	if namespaceName == "" {
+		return "", errNamespaceNotSet
+	}
+	if secretARN == "" {
+		return "", errSecretARNNotSet
+	}
+	namespaceID, err := adh.namespaceRegistry.GetNamespaceID(namespace.Name(namespaceName))
+	if err != nil {
+		return "", err
+	}
+	return namespaceID.String(), nil
 }

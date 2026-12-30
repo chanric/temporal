@@ -11,6 +11,7 @@ import (
 	"go.temporal.io/server/chasm"
 	"go.temporal.io/server/chasm/lib/activity"
 	"go.temporal.io/server/chasm/lib/callback"
+	"go.temporal.io/server/chasm/lib/credentialrotation"
 	"go.temporal.io/server/chasm/lib/flowcontrol"
 	fcpb "go.temporal.io/server/chasm/lib/flowcontrol/gen/flowcontrolpb/v1"
 	"go.temporal.io/server/chasm/lib/namespacereplication"
@@ -140,6 +141,7 @@ var Module = fx.Options(
 	fx.Invoke(hsmnexusworkflow.RegisterCommandHandlers),
 	activity.HistoryModule,
 	chasmworker.Module,
+	credentialrotation.Module,
 	scheduler.Module,
 	callback.Module,
 	namespacereplication.Module,
