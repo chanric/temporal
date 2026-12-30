@@ -240,6 +240,30 @@ func (s *adminServiceProxyServer) CloseNamespaceRestore(ctx context.Context, in0
 	return s.client.CloseNamespaceRestore(s.reqCtx(ctx), in0)
 }
 
+func (s *adminServiceProxyServer) CreateCredentialRotation(ctx context.Context, in0 *adminservice.CreateCredentialRotationRequest) (*adminservice.CreateCredentialRotationResponse, error) {
+	return s.client.CreateCredentialRotation(s.reqCtx(ctx), in0)
+}
+
+func (s *adminServiceProxyServer) DescribeCredentialRotation(ctx context.Context, in0 *adminservice.DescribeCredentialRotationRequest) (*adminservice.DescribeCredentialRotationResponse, error) {
+	return s.client.DescribeCredentialRotation(s.reqCtx(ctx), in0)
+}
+
+func (s *adminServiceProxyServer) PauseCredentialRotation(ctx context.Context, in0 *adminservice.PauseCredentialRotationRequest) (*adminservice.PauseCredentialRotationResponse, error) {
+	return s.client.PauseCredentialRotation(s.reqCtx(ctx), in0)
+}
+
+func (s *adminServiceProxyServer) UnpauseCredentialRotation(ctx context.Context, in0 *adminservice.UnpauseCredentialRotationRequest) (*adminservice.UnpauseCredentialRotationResponse, error) {
+	return s.client.UnpauseCredentialRotation(s.reqCtx(ctx), in0)
+}
+
+func (s *adminServiceProxyServer) RotateCredentialNow(ctx context.Context, in0 *adminservice.RotateCredentialNowRequest) (*adminservice.RotateCredentialNowResponse, error) {
+	return s.client.RotateCredentialNow(s.reqCtx(ctx), in0)
+}
+
+func (s *adminServiceProxyServer) DeleteCredentialRotation(ctx context.Context, in0 *adminservice.DeleteCredentialRotationRequest) (*adminservice.DeleteCredentialRotationResponse, error) {
+	return s.client.DeleteCredentialRotation(s.reqCtx(ctx), in0)
+}
+
 // StreamWorkflowReplicationMessages copies messages in both directions between the incoming stream and a stream to the
 // client until either side ends. The first error other than io.EOF is returned, and a backend
 // status is returned as is.

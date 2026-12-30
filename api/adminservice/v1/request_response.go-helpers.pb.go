@@ -4037,3 +4037,447 @@ func (this *CloseNamespaceRestoreResponse) Equal(that interface{}) bool {
 
 	return proto.Equal(this, that1)
 }
+
+// Marshal an object of type CreateCredentialRotationRequest to the protobuf v3 wire format
+func (val *CreateCredentialRotationRequest) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type CreateCredentialRotationRequest from the protobuf v3 wire format
+func (val *CreateCredentialRotationRequest) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *CreateCredentialRotationRequest) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two CreateCredentialRotationRequest values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *CreateCredentialRotationRequest) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *CreateCredentialRotationRequest
+	switch t := that.(type) {
+	case *CreateCredentialRotationRequest:
+		that1 = t
+	case CreateCredentialRotationRequest:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type CreateCredentialRotationResponse to the protobuf v3 wire format
+func (val *CreateCredentialRotationResponse) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type CreateCredentialRotationResponse from the protobuf v3 wire format
+func (val *CreateCredentialRotationResponse) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *CreateCredentialRotationResponse) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two CreateCredentialRotationResponse values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *CreateCredentialRotationResponse) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *CreateCredentialRotationResponse
+	switch t := that.(type) {
+	case *CreateCredentialRotationResponse:
+		that1 = t
+	case CreateCredentialRotationResponse:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type DescribeCredentialRotationRequest to the protobuf v3 wire format
+func (val *DescribeCredentialRotationRequest) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type DescribeCredentialRotationRequest from the protobuf v3 wire format
+func (val *DescribeCredentialRotationRequest) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *DescribeCredentialRotationRequest) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two DescribeCredentialRotationRequest values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *DescribeCredentialRotationRequest) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *DescribeCredentialRotationRequest
+	switch t := that.(type) {
+	case *DescribeCredentialRotationRequest:
+		that1 = t
+	case DescribeCredentialRotationRequest:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type DescribeCredentialRotationResponse to the protobuf v3 wire format
+func (val *DescribeCredentialRotationResponse) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type DescribeCredentialRotationResponse from the protobuf v3 wire format
+func (val *DescribeCredentialRotationResponse) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *DescribeCredentialRotationResponse) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two DescribeCredentialRotationResponse values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *DescribeCredentialRotationResponse) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *DescribeCredentialRotationResponse
+	switch t := that.(type) {
+	case *DescribeCredentialRotationResponse:
+		that1 = t
+	case DescribeCredentialRotationResponse:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type PauseCredentialRotationRequest to the protobuf v3 wire format
+func (val *PauseCredentialRotationRequest) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type PauseCredentialRotationRequest from the protobuf v3 wire format
+func (val *PauseCredentialRotationRequest) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *PauseCredentialRotationRequest) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two PauseCredentialRotationRequest values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *PauseCredentialRotationRequest) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *PauseCredentialRotationRequest
+	switch t := that.(type) {
+	case *PauseCredentialRotationRequest:
+		that1 = t
+	case PauseCredentialRotationRequest:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type PauseCredentialRotationResponse to the protobuf v3 wire format
+func (val *PauseCredentialRotationResponse) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type PauseCredentialRotationResponse from the protobuf v3 wire format
+func (val *PauseCredentialRotationResponse) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *PauseCredentialRotationResponse) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two PauseCredentialRotationResponse values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *PauseCredentialRotationResponse) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *PauseCredentialRotationResponse
+	switch t := that.(type) {
+	case *PauseCredentialRotationResponse:
+		that1 = t
+	case PauseCredentialRotationResponse:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type UnpauseCredentialRotationRequest to the protobuf v3 wire format
+func (val *UnpauseCredentialRotationRequest) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type UnpauseCredentialRotationRequest from the protobuf v3 wire format
+func (val *UnpauseCredentialRotationRequest) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *UnpauseCredentialRotationRequest) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two UnpauseCredentialRotationRequest values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *UnpauseCredentialRotationRequest) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *UnpauseCredentialRotationRequest
+	switch t := that.(type) {
+	case *UnpauseCredentialRotationRequest:
+		that1 = t
+	case UnpauseCredentialRotationRequest:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type UnpauseCredentialRotationResponse to the protobuf v3 wire format
+func (val *UnpauseCredentialRotationResponse) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type UnpauseCredentialRotationResponse from the protobuf v3 wire format
+func (val *UnpauseCredentialRotationResponse) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *UnpauseCredentialRotationResponse) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two UnpauseCredentialRotationResponse values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *UnpauseCredentialRotationResponse) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *UnpauseCredentialRotationResponse
+	switch t := that.(type) {
+	case *UnpauseCredentialRotationResponse:
+		that1 = t
+	case UnpauseCredentialRotationResponse:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type RotateCredentialNowRequest to the protobuf v3 wire format
+func (val *RotateCredentialNowRequest) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type RotateCredentialNowRequest from the protobuf v3 wire format
+func (val *RotateCredentialNowRequest) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *RotateCredentialNowRequest) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two RotateCredentialNowRequest values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *RotateCredentialNowRequest) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *RotateCredentialNowRequest
+	switch t := that.(type) {
+	case *RotateCredentialNowRequest:
+		that1 = t
+	case RotateCredentialNowRequest:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type RotateCredentialNowResponse to the protobuf v3 wire format
+func (val *RotateCredentialNowResponse) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type RotateCredentialNowResponse from the protobuf v3 wire format
+func (val *RotateCredentialNowResponse) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *RotateCredentialNowResponse) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two RotateCredentialNowResponse values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *RotateCredentialNowResponse) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *RotateCredentialNowResponse
+	switch t := that.(type) {
+	case *RotateCredentialNowResponse:
+		that1 = t
+	case RotateCredentialNowResponse:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type DeleteCredentialRotationRequest to the protobuf v3 wire format
+func (val *DeleteCredentialRotationRequest) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type DeleteCredentialRotationRequest from the protobuf v3 wire format
+func (val *DeleteCredentialRotationRequest) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *DeleteCredentialRotationRequest) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two DeleteCredentialRotationRequest values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *DeleteCredentialRotationRequest) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *DeleteCredentialRotationRequest
+	switch t := that.(type) {
+	case *DeleteCredentialRotationRequest:
+		that1 = t
+	case DeleteCredentialRotationRequest:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}
+
+// Marshal an object of type DeleteCredentialRotationResponse to the protobuf v3 wire format
+func (val *DeleteCredentialRotationResponse) Marshal() ([]byte, error) {
+	return proto.Marshal(val)
+}
+
+// Unmarshal an object of type DeleteCredentialRotationResponse from the protobuf v3 wire format
+func (val *DeleteCredentialRotationResponse) Unmarshal(buf []byte) error {
+	return proto.Unmarshal(buf, val)
+}
+
+// Size returns the size of the object, in bytes, once serialized
+func (val *DeleteCredentialRotationResponse) Size() int {
+	return proto.Size(val)
+}
+
+// Equal returns whether two DeleteCredentialRotationResponse values are equivalent by recursively
+// comparing the message's fields.
+// For more information see the documentation for
+// https://pkg.go.dev/google.golang.org/protobuf/proto#Equal
+func (this *DeleteCredentialRotationResponse) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	var that1 *DeleteCredentialRotationResponse
+	switch t := that.(type) {
+	case *DeleteCredentialRotationResponse:
+		that1 = t
+	case DeleteCredentialRotationResponse:
+		that1 = &t
+	default:
+		return false
+	}
+
+	return proto.Equal(this, that1)
+}

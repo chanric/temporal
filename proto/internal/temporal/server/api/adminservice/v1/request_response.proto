@@ -17,6 +17,7 @@ import "temporal/api/workflow/v1/message.proto";
 import "temporal/server/api/adminservice/v1/message.proto";
 import "temporal/server/api/cluster/v1/message.proto";
 import "temporal/server/api/common/v1/dlq.proto";
+import "temporal/server/api/credentialrotation/v1/message.proto";
 import "temporal/server/api/enums/v1/cluster.proto";
 import "temporal/server/api/enums/v1/common.proto";
 import "temporal/server/api/enums/v1/dlq.proto";
@@ -911,3 +912,85 @@ message CloseNamespaceRestoreRequest {
 }
 
 message CloseNamespaceRestoreResponse {}
+
+// (-- api-linter: core::0133::request-unknown-fields=disabled
+//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+// (-- api-linter: core::0133::request-resource-field=disabled
+//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+// (-- api-linter: core::0133::request-parent-required=disabled
+//     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+message CreateCredentialRotationRequest {
+  // Name of the namespace that the keys give access to.
+  string namespace = 1;
+  // Identifies retries of the same request. Generated when empty.
+  string request_id = 2;
+  // Settings of the new rotation.
+  temporal.server.api.credentialrotation.v1.CredentialRotationSettings settings = 3;
+}
+
+message CreateCredentialRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+message DescribeCredentialRotationRequest {
+  // Name of the namespace that the keys give access to.
+  string namespace = 1;
+  // ARN of the secret that the rotation writes to.
+  string secret_arn = 2;
+}
+
+message DescribeCredentialRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+message PauseCredentialRotationRequest {
+  // Name of the namespace that the keys give access to.
+  string namespace = 1;
+  // ARN of the secret that the rotation writes to.
+  string secret_arn = 2;
+}
+
+message PauseCredentialRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+message UnpauseCredentialRotationRequest {
+  // Name of the namespace that the keys give access to.
+  string namespace = 1;
+  // ARN of the secret that the rotation writes to.
+  string secret_arn = 2;
+}
+
+message UnpauseCredentialRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+message RotateCredentialNowRequest {
+  // Name of the namespace that the keys give access to.
+  string namespace = 1;
+  // ARN of the secret that the rotation writes to.
+  string secret_arn = 2;
+  // Identifies retries of the same request. Generated when empty.
+  string request_id = 3;
+}
+
+message RotateCredentialNowResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}
+
+message DeleteCredentialRotationRequest {
+  // Name of the namespace that the keys give access to.
+  string namespace = 1;
+  // ARN of the secret that the rotation writes to.
+  string secret_arn = 2;
+}
+
+message DeleteCredentialRotationResponse {
+  // The rotation after the request.
+  temporal.server.api.credentialrotation.v1.CredentialRotationInfo info = 1;
+}

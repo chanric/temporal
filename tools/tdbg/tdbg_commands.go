@@ -95,6 +95,12 @@ func getCommands(
 			Subcommands: newAdminWorkerDeploymentCommands(clientFactory),
 		},
 		{
+			Name:        "credential-rotation",
+			Aliases:     []string{"cr"},
+			Usage:       "Manage automatic rotation of the API key that workers read from AWS Secrets Manager",
+			Subcommands: newAdminCredentialRotationCommands(clientFactory),
+		},
+		{
 			Name:        "decode",
 			Usage:       "Decode payload",
 			Subcommands: newDecodeCommands(taskBlobEncoder),
@@ -378,6 +384,88 @@ func newAdminExecutionCommands(clientFactory ClientFactory, prompterFactory Prom
 			},
 			Action: func(c *cli.Context) error {
 				return AdminDeleteWorkflow(c, clientFactory, prompterFactory(c))
+			},
+		},
+	}
+}
+
+func newAdminCredentialRotationCommands(clientFactory ClientFactory) []*cli.Command {
+	secretARNFlag := &cli.StringFlag{
+		Name:     FlagSecretARN,
+		Usage:    "Full ARN of the AWS Secrets Manager secret",
+		Required: true,
+	}
+	return []*cli.Command{
+		{
+			Name:  "create",
+			Usage: "Create a rotation and issue its first key",
+			Flags: []cli.Flag{
+				secretARNFlag,
+				&cli.DurationFlag{
+					Name:        FlagRotateEvery,
+					Usage:       "Time between rotations, e.g. 720h (server default is 80% of key lifetime)",
+					DefaultText: "server policy",
+				},
+				&cli.DurationFlag{
+					Name:        FlagKeyLifetime,
+					Usage:       "Time from issuance to expiration, e.g. 888h. Must be longer than --rotate-every",
+					DefaultText: "server policy",
+				},
+				&cli.StringFlag{
+					Name:  FlagRoleARN,
+					Usage: "ARN of the IAM role used to write the secret",
+				},
+				&cli.StringFlag{
+					Name:  FlagExternalID,
+					Usage: "External ID used when assuming the role",
+				},
+				&cli.StringFlag{
+					Name:  FlagSubject,
+					Usage: "Subject of the issued keys (default: the secret's name)",
+				},
+			},
+			Action: func(c *cli.Context) error {
+				return AdminCreateCredentialRotation(c, clientFactory)
+			},
+		},
+		{
+			Name:  "describe",
+			Usage: "Print a rotation's settings, state and recent keys",
+			Flags: []cli.Flag{secretARNFlag},
+			Action: func(c *cli.Context) error {
+				return AdminDescribeCredentialRotation(c, clientFactory)
+			},
+		},
+		{
+			Name:  "pause",
+			Usage: "Stop scheduled rotations",
+			Flags: []cli.Flag{secretARNFlag},
+			Action: func(c *cli.Context) error {
+				return AdminPauseCredentialRotation(c, clientFactory)
+			},
+		},
+		{
+			Name:  "unpause",
+			Usage: "Resume scheduled rotations",
+			Flags: []cli.Flag{secretARNFlag},
+			Action: func(c *cli.Context) error {
+				return AdminUnpauseCredentialRotation(c, clientFactory)
+			},
+		},
+		{
+			Name:  "rotate-now",
+			Usage: "Create a key at once, or retry the pending key. Does not revoke the old key",
+			Flags: []cli.Flag{secretARNFlag},
+			Action: func(c *cli.Context) error {
+				return AdminRotateCredentialNow(c, clientFactory)
+			},
+		},
+		{
+			Name:  "delete",
+			Usage: "Stop a rotation. The secret and issued keys are left alone",
+			Flags: []cli.Flag{secretARNFlag},
+			Action: func(c *cli.Context) error {
+				return AdminDeleteCredentialRotation(c, clientFactory)
 			},
 		},
 	}

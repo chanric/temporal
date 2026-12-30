@@ -7,6 +7,7 @@ import (
 	persistence "go.temporal.io/server/api/persistence/v1"
 	activitypb "go.temporal.io/server/chasm/lib/activity/gen/activitypb/v1"
 	callbackpb "go.temporal.io/server/chasm/lib/callback/gen/callbackpb/v1"
+	credentialrotationpb "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb/v1"
 	flowcontrolpb "go.temporal.io/server/chasm/lib/flowcontrol/gen/flowcontrolpb/v1"
 	namespacereplicationpb "go.temporal.io/server/chasm/lib/namespacereplication/gen/namespacereplicationpb/v1"
 	nexusoperationpb "go.temporal.io/server/chasm/lib/nexusoperation/gen/nexusoperationpb/v1"
@@ -114,6 +115,13 @@ var chasmComponents = map[uint32]*chasmComponent{
 		newData: func() proto.Message { return &schedulerpb.EventLog{} },
 		fields:  map[string]chasmField{},
 	},
+	3904707207: {
+		fqn:     "credentialrotation.rotation",
+		newData: func() proto.Message { return &credentialrotationpb.RotationState{} },
+		fields: map[string]chasmField{
+			"Visibility": {kind: chasmFieldComponent, componentID: 2662156547},
+		},
+	},
 	4052090371: {
 		fqn:     "callback.callback",
 		newData: func() proto.Message { return &callbackpb.CallbackState{} },
@@ -142,6 +150,8 @@ var chasmTasks = map[uint32]func() proto.Message{
 	521879099:  func() proto.Message { return &nexusoperationpb.StartToCloseTimeoutTask{} },
 	546477723:  func() proto.Message { return &namespacereplicationpb.ApplyPeerTask{} },
 	609420246:  func() proto.Message { return &activitypb.StartToCloseTimeoutTask{} },
+	722388000:  func() proto.Message { return &credentialrotationpb.RetryTask{} },
+	764190493:  func() proto.Message { return &credentialrotationpb.ReplacePendingKeyTask{} },
 	1045589797: func() proto.Message { return &callbackpb.BackoffTask{} },
 	1117050829: func() proto.Message { return &schedulerpb.InvokerProcessBufferTask{} },
 	1417182614: func() proto.Message { return &schedulerpb.GeneratorTask{} },
@@ -159,8 +169,10 @@ var chasmTasks = map[uint32]func() proto.Message{
 	2382424449: func() proto.Message { return &activitypb.WorkerCommandDispatchTask{} },
 	2448892034: func() proto.Message { return &activitypb.ScheduleToCloseTimeoutTask{} },
 	2628039524: func() proto.Message { return &activitypb.ActivityDispatchTask{} },
+	2856127485: func() proto.Message { return &credentialrotationpb.RotationDueTask{} },
 	3057960134: func() proto.Message { return &schedulerpb.SchedulerIdleTask{} },
 	3541984805: func() proto.Message { return &nexusoperationpb.InvocationBackoffTask{} },
+	3639112310: func() proto.Message { return &credentialrotationpb.RotateTask{} },
 	3690321049: func() proto.Message { return &schedulerpb.InvokerExecuteTask{} },
 	4135035266: func() proto.Message { return &nexusoperationpb.CancellationTask{} },
 	4193112626: func() proto.Message { return &persistence.ChasmVisibilityTaskData{} },

@@ -276,4 +276,41 @@ service AdminService {
   rpc CloseNamespaceRestore(CloseNamespaceRestoreRequest) returns (CloseNamespaceRestoreResponse) {
     option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
   }
+
+  // (-- api-linter: core::0133::method-signature=disabled
+  //     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+  // (-- api-linter: core::0133::response-message-name=disabled
+  //     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+  // (-- api-linter: core::0133::http-uri-parent=disabled
+  //     aip.dev/not-precedent: Admin methods don't follow the resource-oriented create pattern. --)
+  // CreateCredentialRotation creates a rotation that keeps an AWS Secrets Manager secret supplied with fresh API keys. Returns
+  // ALREADY_EXISTS while the secret has an open rotation in the namespace.
+  rpc CreateCredentialRotation(CreateCredentialRotationRequest) returns (CreateCredentialRotationResponse) {
+    option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
+  }
+
+  // DescribeCredentialRotation returns a rotation's settings, state and recent keys. Key values are never returned.
+  rpc DescribeCredentialRotation(DescribeCredentialRotationRequest) returns (DescribeCredentialRotationResponse) {
+    option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
+  }
+
+  // PauseCredentialRotation stops scheduled rotations. A rotation in progress continues.
+  rpc PauseCredentialRotation(PauseCredentialRotationRequest) returns (PauseCredentialRotationResponse) {
+    option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
+  }
+
+  // UnpauseCredentialRotation resumes scheduled rotations and starts one if it is overdue.
+  rpc UnpauseCredentialRotation(UnpauseCredentialRotationRequest) returns (UnpauseCredentialRotationResponse) {
+    option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
+  }
+
+  // RotateCredentialNow creates a key at once, or retries the pending key.
+  rpc RotateCredentialNow(RotateCredentialNowRequest) returns (RotateCredentialNowResponse) {
+    option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
+  }
+
+  // DeleteCredentialRotation stops a rotation. The secret is left unchanged and issued keys stay valid until they expire.
+  rpc DeleteCredentialRotation(DeleteCredentialRotationRequest) returns (DeleteCredentialRotationResponse) {
+    option (temporal.server.api.common.v1.api_category).category = API_CATEGORY_SYSTEM;
+  }
 }

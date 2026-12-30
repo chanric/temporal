@@ -99,6 +99,16 @@ func (c *clientImpl) CountExecutions(
 	return c.client.CountExecutions(ctx, request, opts...)
 }
 
+func (c *clientImpl) CreateCredentialRotation(
+	ctx context.Context,
+	request *adminservice.CreateCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.CreateCredentialRotationResponse, error) {
+	ctx, cancel := c.createContext(ctx)
+	defer cancel()
+	return c.client.CreateCredentialRotation(ctx, request, opts...)
+}
+
 func (c *clientImpl) DeepHealthCheck(
 	ctx context.Context,
 	request *adminservice.DeepHealthCheckRequest,
@@ -107,6 +117,16 @@ func (c *clientImpl) DeepHealthCheck(
 	ctx, cancel := c.createContext(ctx)
 	defer cancel()
 	return c.client.DeepHealthCheck(ctx, request, opts...)
+}
+
+func (c *clientImpl) DeleteCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DeleteCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.DeleteCredentialRotationResponse, error) {
+	ctx, cancel := c.createContext(ctx)
+	defer cancel()
+	return c.client.DeleteCredentialRotation(ctx, request, opts...)
 }
 
 func (c *clientImpl) DeleteWorkflowExecution(
@@ -127,6 +147,16 @@ func (c *clientImpl) DescribeCluster(
 	ctx, cancel := c.createContext(ctx)
 	defer cancel()
 	return c.client.DescribeCluster(ctx, request, opts...)
+}
+
+func (c *clientImpl) DescribeCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DescribeCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.DescribeCredentialRotationResponse, error) {
+	ctx, cancel := c.createContext(ctx)
+	defer cancel()
+	return c.client.DescribeCredentialRotation(ctx, request, opts...)
 }
 
 func (c *clientImpl) DescribeDLQJob(
@@ -409,6 +439,16 @@ func (c *clientImpl) MigrateSchedule(
 	return c.client.MigrateSchedule(ctx, request, opts...)
 }
 
+func (c *clientImpl) PauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.PauseCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.PauseCredentialRotationResponse, error) {
+	ctx, cancel := c.createContext(ctx)
+	defer cancel()
+	return c.client.PauseCredentialRotation(ctx, request, opts...)
+}
+
 func (c *clientImpl) PurgeDLQMessages(
 	ctx context.Context,
 	request *adminservice.PurgeDLQMessagesRequest,
@@ -499,6 +539,16 @@ func (c *clientImpl) ResendReplicationTasks(
 	return c.client.ResendReplicationTasks(ctx, request, opts...)
 }
 
+func (c *clientImpl) RotateCredentialNow(
+	ctx context.Context,
+	request *adminservice.RotateCredentialNowRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.RotateCredentialNowResponse, error) {
+	ctx, cancel := c.createContext(ctx)
+	defer cancel()
+	return c.client.RotateCredentialNow(ctx, request, opts...)
+}
+
 func (c *clientImpl) StartAdminBatchOperation(
 	ctx context.Context,
 	request *adminservice.StartAdminBatchOperationRequest,
@@ -517,4 +567,14 @@ func (c *clientImpl) SyncWorkflowState(
 	ctx, cancel := c.createContextWithStateSyncTimeout(ctx)
 	defer cancel()
 	return c.client.SyncWorkflowState(ctx, request, opts...)
+}
+
+func (c *clientImpl) UnpauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.UnpauseCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (*adminservice.UnpauseCredentialRotationResponse, error) {
+	ctx, cancel := c.createContext(ctx)
+	defer cancel()
+	return c.client.UnpauseCredentialRotation(ctx, request, opts...)
 }

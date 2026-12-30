@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package temporal.server.chasm.lib.credentialrotation.proto.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "go.temporal.io/server/chasm/lib/credentialrotation/gen/credentialrotationpb;credentialrotationpb";
+
+// RotateTask issues the pending key and writes it to the secret.
+message RotateTask {
+  // ID of the key to publish.
+  string key_id = 1;
+  // Attempt this task belongs to.
+  int32 attempt = 2;
+}
+
+// RetryTask starts the next attempt to publish the pending key.
+message RetryTask {
+  // ID of the key to publish.
+  string key_id = 1;
+  // Attempt that failed.
+  int32 attempt = 2;
+}
+
+// RotationDueTask starts a scheduled rotation.
+message RotationDueTask {
+  // Due time this task was created for.
+  google.protobuf.Timestamp rotation_time = 1;
+}
+
+// ReplacePendingKeyTask replaces a pending key that was not published within one interval.
+message ReplacePendingKeyTask {
+  // ID of the key to replace.
+  string key_id = 1;
+}

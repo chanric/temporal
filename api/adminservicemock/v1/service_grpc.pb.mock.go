@@ -223,6 +223,26 @@ func (mr *MockAdminServiceClientMockRecorder) CountExecutions(ctx, in any, opts 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountExecutions", reflect.TypeOf((*MockAdminServiceClient)(nil).CountExecutions), varargs...)
 }
 
+// CreateCredentialRotation mocks base method.
+func (m *MockAdminServiceClient) CreateCredentialRotation(ctx context.Context, in *adminservice.CreateCredentialRotationRequest, opts ...grpc.CallOption) (*adminservice.CreateCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CreateCredentialRotation", varargs...)
+	ret0, _ := ret[0].(*adminservice.CreateCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateCredentialRotation indicates an expected call of CreateCredentialRotation.
+func (mr *MockAdminServiceClientMockRecorder) CreateCredentialRotation(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCredentialRotation", reflect.TypeOf((*MockAdminServiceClient)(nil).CreateCredentialRotation), varargs...)
+}
+
 // DeepHealthCheck mocks base method.
 func (m *MockAdminServiceClient) DeepHealthCheck(ctx context.Context, in *adminservice.DeepHealthCheckRequest, opts ...grpc.CallOption) (*adminservice.DeepHealthCheckResponse, error) {
 	m.ctrl.T.Helper()
@@ -241,6 +261,26 @@ func (mr *MockAdminServiceClientMockRecorder) DeepHealthCheck(ctx, in any, opts 
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeepHealthCheck", reflect.TypeOf((*MockAdminServiceClient)(nil).DeepHealthCheck), varargs...)
+}
+
+// DeleteCredentialRotation mocks base method.
+func (m *MockAdminServiceClient) DeleteCredentialRotation(ctx context.Context, in *adminservice.DeleteCredentialRotationRequest, opts ...grpc.CallOption) (*adminservice.DeleteCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteCredentialRotation", varargs...)
+	ret0, _ := ret[0].(*adminservice.DeleteCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteCredentialRotation indicates an expected call of DeleteCredentialRotation.
+func (mr *MockAdminServiceClientMockRecorder) DeleteCredentialRotation(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCredentialRotation", reflect.TypeOf((*MockAdminServiceClient)(nil).DeleteCredentialRotation), varargs...)
 }
 
 // DeleteWorkflowExecution mocks base method.
@@ -281,6 +321,26 @@ func (mr *MockAdminServiceClientMockRecorder) DescribeCluster(ctx, in any, opts 
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DescribeCluster", reflect.TypeOf((*MockAdminServiceClient)(nil).DescribeCluster), varargs...)
+}
+
+// DescribeCredentialRotation mocks base method.
+func (m *MockAdminServiceClient) DescribeCredentialRotation(ctx context.Context, in *adminservice.DescribeCredentialRotationRequest, opts ...grpc.CallOption) (*adminservice.DescribeCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DescribeCredentialRotation", varargs...)
+	ret0, _ := ret[0].(*adminservice.DescribeCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DescribeCredentialRotation indicates an expected call of DescribeCredentialRotation.
+func (mr *MockAdminServiceClientMockRecorder) DescribeCredentialRotation(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DescribeCredentialRotation", reflect.TypeOf((*MockAdminServiceClient)(nil).DescribeCredentialRotation), varargs...)
 }
 
 // DescribeDLQJob mocks base method.
@@ -843,6 +903,26 @@ func (mr *MockAdminServiceClientMockRecorder) MigrateSchedule(ctx, in any, opts 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MigrateSchedule", reflect.TypeOf((*MockAdminServiceClient)(nil).MigrateSchedule), varargs...)
 }
 
+// PauseCredentialRotation mocks base method.
+func (m *MockAdminServiceClient) PauseCredentialRotation(ctx context.Context, in *adminservice.PauseCredentialRotationRequest, opts ...grpc.CallOption) (*adminservice.PauseCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "PauseCredentialRotation", varargs...)
+	ret0, _ := ret[0].(*adminservice.PauseCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// PauseCredentialRotation indicates an expected call of PauseCredentialRotation.
+func (mr *MockAdminServiceClientMockRecorder) PauseCredentialRotation(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PauseCredentialRotation", reflect.TypeOf((*MockAdminServiceClient)(nil).PauseCredentialRotation), varargs...)
+}
+
 // PurgeDLQMessages mocks base method.
 func (m *MockAdminServiceClient) PurgeDLQMessages(ctx context.Context, in *adminservice.PurgeDLQMessagesRequest, opts ...grpc.CallOption) (*adminservice.PurgeDLQMessagesResponse, error) {
 	m.ctrl.T.Helper()
@@ -1023,6 +1103,26 @@ func (mr *MockAdminServiceClientMockRecorder) ResendReplicationTasks(ctx, in any
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResendReplicationTasks", reflect.TypeOf((*MockAdminServiceClient)(nil).ResendReplicationTasks), varargs...)
 }
 
+// RotateCredentialNow mocks base method.
+func (m *MockAdminServiceClient) RotateCredentialNow(ctx context.Context, in *adminservice.RotateCredentialNowRequest, opts ...grpc.CallOption) (*adminservice.RotateCredentialNowResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "RotateCredentialNow", varargs...)
+	ret0, _ := ret[0].(*adminservice.RotateCredentialNowResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RotateCredentialNow indicates an expected call of RotateCredentialNow.
+func (mr *MockAdminServiceClientMockRecorder) RotateCredentialNow(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RotateCredentialNow", reflect.TypeOf((*MockAdminServiceClient)(nil).RotateCredentialNow), varargs...)
+}
+
 // StartAdminBatchOperation mocks base method.
 func (m *MockAdminServiceClient) StartAdminBatchOperation(ctx context.Context, in *adminservice.StartAdminBatchOperationRequest, opts ...grpc.CallOption) (*adminservice.StartAdminBatchOperationResponse, error) {
 	m.ctrl.T.Helper()
@@ -1081,6 +1181,26 @@ func (mr *MockAdminServiceClientMockRecorder) SyncWorkflowState(ctx, in any, opt
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]any{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SyncWorkflowState", reflect.TypeOf((*MockAdminServiceClient)(nil).SyncWorkflowState), varargs...)
+}
+
+// UnpauseCredentialRotation mocks base method.
+func (m *MockAdminServiceClient) UnpauseCredentialRotation(ctx context.Context, in *adminservice.UnpauseCredentialRotationRequest, opts ...grpc.CallOption) (*adminservice.UnpauseCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UnpauseCredentialRotation", varargs...)
+	ret0, _ := ret[0].(*adminservice.UnpauseCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UnpauseCredentialRotation indicates an expected call of UnpauseCredentialRotation.
+func (mr *MockAdminServiceClientMockRecorder) UnpauseCredentialRotation(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnpauseCredentialRotation", reflect.TypeOf((*MockAdminServiceClient)(nil).UnpauseCredentialRotation), varargs...)
 }
 
 // MockAdminService_StreamWorkflowReplicationMessagesClient is a mock of AdminService_StreamWorkflowReplicationMessagesClient interface.
@@ -1380,6 +1500,21 @@ func (mr *MockAdminServiceServerMockRecorder) CountExecutions(arg0, arg1 any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountExecutions", reflect.TypeOf((*MockAdminServiceServer)(nil).CountExecutions), arg0, arg1)
 }
 
+// CreateCredentialRotation mocks base method.
+func (m *MockAdminServiceServer) CreateCredentialRotation(arg0 context.Context, arg1 *adminservice.CreateCredentialRotationRequest) (*adminservice.CreateCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateCredentialRotation", arg0, arg1)
+	ret0, _ := ret[0].(*adminservice.CreateCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateCredentialRotation indicates an expected call of CreateCredentialRotation.
+func (mr *MockAdminServiceServerMockRecorder) CreateCredentialRotation(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCredentialRotation", reflect.TypeOf((*MockAdminServiceServer)(nil).CreateCredentialRotation), arg0, arg1)
+}
+
 // DeepHealthCheck mocks base method.
 func (m *MockAdminServiceServer) DeepHealthCheck(arg0 context.Context, arg1 *adminservice.DeepHealthCheckRequest) (*adminservice.DeepHealthCheckResponse, error) {
 	m.ctrl.T.Helper()
@@ -1393,6 +1528,21 @@ func (m *MockAdminServiceServer) DeepHealthCheck(arg0 context.Context, arg1 *adm
 func (mr *MockAdminServiceServerMockRecorder) DeepHealthCheck(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeepHealthCheck", reflect.TypeOf((*MockAdminServiceServer)(nil).DeepHealthCheck), arg0, arg1)
+}
+
+// DeleteCredentialRotation mocks base method.
+func (m *MockAdminServiceServer) DeleteCredentialRotation(arg0 context.Context, arg1 *adminservice.DeleteCredentialRotationRequest) (*adminservice.DeleteCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteCredentialRotation", arg0, arg1)
+	ret0, _ := ret[0].(*adminservice.DeleteCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteCredentialRotation indicates an expected call of DeleteCredentialRotation.
+func (mr *MockAdminServiceServerMockRecorder) DeleteCredentialRotation(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCredentialRotation", reflect.TypeOf((*MockAdminServiceServer)(nil).DeleteCredentialRotation), arg0, arg1)
 }
 
 // DeleteWorkflowExecution mocks base method.
@@ -1423,6 +1573,21 @@ func (m *MockAdminServiceServer) DescribeCluster(arg0 context.Context, arg1 *adm
 func (mr *MockAdminServiceServerMockRecorder) DescribeCluster(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DescribeCluster", reflect.TypeOf((*MockAdminServiceServer)(nil).DescribeCluster), arg0, arg1)
+}
+
+// DescribeCredentialRotation mocks base method.
+func (m *MockAdminServiceServer) DescribeCredentialRotation(arg0 context.Context, arg1 *adminservice.DescribeCredentialRotationRequest) (*adminservice.DescribeCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DescribeCredentialRotation", arg0, arg1)
+	ret0, _ := ret[0].(*adminservice.DescribeCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DescribeCredentialRotation indicates an expected call of DescribeCredentialRotation.
+func (mr *MockAdminServiceServerMockRecorder) DescribeCredentialRotation(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DescribeCredentialRotation", reflect.TypeOf((*MockAdminServiceServer)(nil).DescribeCredentialRotation), arg0, arg1)
 }
 
 // DescribeDLQJob mocks base method.
@@ -1845,6 +2010,21 @@ func (mr *MockAdminServiceServerMockRecorder) MigrateSchedule(arg0, arg1 any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MigrateSchedule", reflect.TypeOf((*MockAdminServiceServer)(nil).MigrateSchedule), arg0, arg1)
 }
 
+// PauseCredentialRotation mocks base method.
+func (m *MockAdminServiceServer) PauseCredentialRotation(arg0 context.Context, arg1 *adminservice.PauseCredentialRotationRequest) (*adminservice.PauseCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "PauseCredentialRotation", arg0, arg1)
+	ret0, _ := ret[0].(*adminservice.PauseCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// PauseCredentialRotation indicates an expected call of PauseCredentialRotation.
+func (mr *MockAdminServiceServerMockRecorder) PauseCredentialRotation(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PauseCredentialRotation", reflect.TypeOf((*MockAdminServiceServer)(nil).PauseCredentialRotation), arg0, arg1)
+}
+
 // PurgeDLQMessages mocks base method.
 func (m *MockAdminServiceServer) PurgeDLQMessages(arg0 context.Context, arg1 *adminservice.PurgeDLQMessagesRequest) (*adminservice.PurgeDLQMessagesResponse, error) {
 	m.ctrl.T.Helper()
@@ -1980,6 +2160,21 @@ func (mr *MockAdminServiceServerMockRecorder) ResendReplicationTasks(arg0, arg1 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ResendReplicationTasks", reflect.TypeOf((*MockAdminServiceServer)(nil).ResendReplicationTasks), arg0, arg1)
 }
 
+// RotateCredentialNow mocks base method.
+func (m *MockAdminServiceServer) RotateCredentialNow(arg0 context.Context, arg1 *adminservice.RotateCredentialNowRequest) (*adminservice.RotateCredentialNowResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RotateCredentialNow", arg0, arg1)
+	ret0, _ := ret[0].(*adminservice.RotateCredentialNowResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RotateCredentialNow indicates an expected call of RotateCredentialNow.
+func (mr *MockAdminServiceServerMockRecorder) RotateCredentialNow(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RotateCredentialNow", reflect.TypeOf((*MockAdminServiceServer)(nil).RotateCredentialNow), arg0, arg1)
+}
+
 // StartAdminBatchOperation mocks base method.
 func (m *MockAdminServiceServer) StartAdminBatchOperation(arg0 context.Context, arg1 *adminservice.StartAdminBatchOperationRequest) (*adminservice.StartAdminBatchOperationResponse, error) {
 	m.ctrl.T.Helper()
@@ -2022,6 +2217,21 @@ func (m *MockAdminServiceServer) SyncWorkflowState(arg0 context.Context, arg1 *a
 func (mr *MockAdminServiceServerMockRecorder) SyncWorkflowState(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SyncWorkflowState", reflect.TypeOf((*MockAdminServiceServer)(nil).SyncWorkflowState), arg0, arg1)
+}
+
+// UnpauseCredentialRotation mocks base method.
+func (m *MockAdminServiceServer) UnpauseCredentialRotation(arg0 context.Context, arg1 *adminservice.UnpauseCredentialRotationRequest) (*adminservice.UnpauseCredentialRotationResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UnpauseCredentialRotation", arg0, arg1)
+	ret0, _ := ret[0].(*adminservice.UnpauseCredentialRotationResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UnpauseCredentialRotation indicates an expected call of UnpauseCredentialRotation.
+func (mr *MockAdminServiceServerMockRecorder) UnpauseCredentialRotation(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnpauseCredentialRotation", reflect.TypeOf((*MockAdminServiceServer)(nil).UnpauseCredentialRotation), arg0, arg1)
 }
 
 // mustEmbedUnimplementedAdminServiceServer mocks base method.

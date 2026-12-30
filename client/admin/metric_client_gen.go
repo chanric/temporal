@@ -135,6 +135,20 @@ func (c *metricClient) CountExecutions(
 	return c.client.CountExecutions(ctx, request, opts...)
 }
 
+func (c *metricClient) CreateCredentialRotation(
+	ctx context.Context,
+	request *adminservice.CreateCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (_ *adminservice.CreateCredentialRotationResponse, retError error) {
+
+	metricsHandler, startTime := c.startMetricsRecording(ctx, "AdminClientCreateCredentialRotation")
+	defer func() {
+		c.finishMetricsRecording(metricsHandler, startTime, retError)
+	}()
+
+	return c.client.CreateCredentialRotation(ctx, request, opts...)
+}
+
 func (c *metricClient) DeepHealthCheck(
 	ctx context.Context,
 	request *adminservice.DeepHealthCheckRequest,
@@ -147,6 +161,20 @@ func (c *metricClient) DeepHealthCheck(
 	}()
 
 	return c.client.DeepHealthCheck(ctx, request, opts...)
+}
+
+func (c *metricClient) DeleteCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DeleteCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (_ *adminservice.DeleteCredentialRotationResponse, retError error) {
+
+	metricsHandler, startTime := c.startMetricsRecording(ctx, "AdminClientDeleteCredentialRotation")
+	defer func() {
+		c.finishMetricsRecording(metricsHandler, startTime, retError)
+	}()
+
+	return c.client.DeleteCredentialRotation(ctx, request, opts...)
 }
 
 func (c *metricClient) DeleteWorkflowExecution(
@@ -175,6 +203,20 @@ func (c *metricClient) DescribeCluster(
 	}()
 
 	return c.client.DescribeCluster(ctx, request, opts...)
+}
+
+func (c *metricClient) DescribeCredentialRotation(
+	ctx context.Context,
+	request *adminservice.DescribeCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (_ *adminservice.DescribeCredentialRotationResponse, retError error) {
+
+	metricsHandler, startTime := c.startMetricsRecording(ctx, "AdminClientDescribeCredentialRotation")
+	defer func() {
+		c.finishMetricsRecording(metricsHandler, startTime, retError)
+	}()
+
+	return c.client.DescribeCredentialRotation(ctx, request, opts...)
 }
 
 func (c *metricClient) DescribeDLQJob(
@@ -569,6 +611,20 @@ func (c *metricClient) MigrateSchedule(
 	return c.client.MigrateSchedule(ctx, request, opts...)
 }
 
+func (c *metricClient) PauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.PauseCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (_ *adminservice.PauseCredentialRotationResponse, retError error) {
+
+	metricsHandler, startTime := c.startMetricsRecording(ctx, "AdminClientPauseCredentialRotation")
+	defer func() {
+		c.finishMetricsRecording(metricsHandler, startTime, retError)
+	}()
+
+	return c.client.PauseCredentialRotation(ctx, request, opts...)
+}
+
 func (c *metricClient) PurgeDLQMessages(
 	ctx context.Context,
 	request *adminservice.PurgeDLQMessagesRequest,
@@ -695,6 +751,20 @@ func (c *metricClient) ResendReplicationTasks(
 	return c.client.ResendReplicationTasks(ctx, request, opts...)
 }
 
+func (c *metricClient) RotateCredentialNow(
+	ctx context.Context,
+	request *adminservice.RotateCredentialNowRequest,
+	opts ...grpc.CallOption,
+) (_ *adminservice.RotateCredentialNowResponse, retError error) {
+
+	metricsHandler, startTime := c.startMetricsRecording(ctx, "AdminClientRotateCredentialNow")
+	defer func() {
+		c.finishMetricsRecording(metricsHandler, startTime, retError)
+	}()
+
+	return c.client.RotateCredentialNow(ctx, request, opts...)
+}
+
 func (c *metricClient) StartAdminBatchOperation(
 	ctx context.Context,
 	request *adminservice.StartAdminBatchOperationRequest,
@@ -721,4 +791,18 @@ func (c *metricClient) SyncWorkflowState(
 	}()
 
 	return c.client.SyncWorkflowState(ctx, request, opts...)
+}
+
+func (c *metricClient) UnpauseCredentialRotation(
+	ctx context.Context,
+	request *adminservice.UnpauseCredentialRotationRequest,
+	opts ...grpc.CallOption,
+) (_ *adminservice.UnpauseCredentialRotationResponse, retError error) {
+
+	metricsHandler, startTime := c.startMetricsRecording(ctx, "AdminClientUnpauseCredentialRotation")
+	defer func() {
+		c.finishMetricsRecording(metricsHandler, startTime, retError)
+	}()
+
+	return c.client.UnpauseCredentialRotation(ctx, request, opts...)
 }
